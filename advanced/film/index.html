@@ -7,6 +7,8 @@
 <meta name="description" content="Advanced topics in one 3D lecture: memory, physics, few labels, attention, checks.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
 <style>
 :root{--ink:#111;--low:#fff;--film:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif}
 *{box-sizing:border-box}
@@ -24,6 +26,9 @@ h1{font-weight:700;font-size:clamp(26px,3.1vw,54px);line-height:1.05;letter-spac
 body.film #side .more{display:none}body.film h1{font-size:clamp(30px,4.1vw,68px)}body.film #side>div{margin:auto 0 0}
 pre{font:500 clamp(12px,.88vw,16px)/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;margin:1em 0 0;padding:.75em .9em;border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow-x:auto}
 pre span{display:block;padding:0 .3em;border-radius:5px;transition:background .2s}pre span.on{background:color-mix(in srgb,var(--ink) 24%,transparent)}
+.math{font-size:clamp(17px,1.5vw,27px);margin:.9em 0 0;padding:4px;overflow:hidden}.math.live{font-size:clamp(16px,1.3vw,24px);margin-top:.35em;opacity:.95}.math .katex-display{margin:0;text-align:left}.math .katex-display>.katex{text-align:left;white-space:nowrap}
+.math .fcolorbox,.math .colorbox{border-radius:.28em}.math .chip{animation:lit 5s infinite}
+@keyframes lit{0%{filter:none}4%,15%{filter:brightness(1.22) drop-shadow(0 0 .35em var(--ink))}22%,100%{filter:none}}
 .ctl{margin-top:1.1em;font-size:clamp(15px,1.1vw,18px)}
 .ctl label{display:grid;grid-template-columns:minmax(6.5em,auto) 1fr 4.2em;gap:.8em;align-items:center;margin:.3em 0;font-variant-numeric:tabular-nums}
 .ctl b{text-align:right}
@@ -218,7 +223,7 @@ K.gate=(name,pal)=>add(name,pal,{span:8,cam:[[0,4.6,16.5],[0,-.3,0]],build(g,p){
    put('o1',`found ${tp} of 20\nfalse alarms: ${fp}`);put('o2',`recall ${pc(tp/20)}, precision ${tp+fp?pc(tp/(tp+fp)):'none said yes'}, right in total ${100-fp-fn}%`)}});
 
 /* fitting curves, live */
-function polyfit(x,y,deg,lam=0){const n=deg+1,A=[...Array(n)].map(()=>Array(n+1).fill(0)),B=v=>{const o=[1,v];for(let i=2;i<n;i++)o.push(2*v*o[i-1]-o[i-2]);return o.slice(0,n)};x.forEach((v,k)=>{const b=B(v);for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=b[i]*b[j];A[i][n]+=b[i]*y[k]}});for(let i=0;i<n;i++)A[i][i]+=(i?lam*(1+i*i*.6):0)+1e-9;
+function polyfit(x,y,deg,lam=0){const n=deg+1,A=[...Array(n)].map(()=>Array(n+1).fill(0)),B=v=>{const o=[1,v];for(let i=2;i<n;i++)o.push(2*v*o[i-1]-o[i-2]);return o.slice(0,n)};x.forEach((v,k)=>{const b=B(v);for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=b[i]*b[j];A[i][n]+=b[i]*y[k]}});for(let i=0;i<n;i++)A[i][i]+=(i?lam:0)+1e-9;
   for(let i=0;i<n;i++){let m=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;[A[i],A[m]]=[A[m],A[i]];for(let j=i+1;j<n;j++){const q=A[j][i]/A[i][i];for(let l=i;l<=n;l++)A[j][l]-=q*A[i][l]}}const w=Array(n);for(let i=n-1;i>=0;i--){w[i]=A[i][n];for(let j=i+1;j<n;j++)w[i]-=A[i][j]*w[j];w[i]/=A[i][i]}return v=>B(v).reduce((s,b,i)=>s+b*w[i],0)}
 K.fit=(name,pal,mode='degree')=>add(name,pal,{span:8,cam:[[1,1.6,16.5],[0,.1,0]],build(g,p){g.add(floorOf(p.floor,-3.2));const tr=this.tr=x=>.9*Math.sin(3.1*x+.4)+.25*x;this.sd=4;this.draw=()=>{const r=maker(this.sd*97+3);r();const lim=mode==='crowd'?.55:1;this.x=[...Array(14)].map((_,i)=>(-1+2*(i+.2+.6*r())/14)*lim);this.y=this.x.map(v=>tr(v)+.17*normal(r));this.nx=[...Array(40)].map((_,i)=>-.97+1.94*i/39);this.ny=this.nx.map(v=>tr(v)+.17*normal(r));this.crowd=null};this.draw();
   this.W=(x,y)=>V(x*4.6,clamp(y,-2,2)*1.7+.1,0);this.b1=many(new T.SphereGeometry(.2,24,16),mat('#fff'),14);this.b2=many(new T.SphereGeometry(.1,14,10),mat('#fff'),40);g.add(this.b1,this.b2);this.l=curve(mat(p.a),.075);g.add(this.l);this.cs=[...Array(24)].map(()=>{const c=curve(mat(p.b,{transparent:true,opacity:.75}),.028);c.castShadow=false;g.add(c);return c});this.tl=curve(flat(p.ink),.022);g.add(this.tl)},
@@ -333,6 +338,23 @@ K.versus=(name,pal)=>add(name,pal,{span:8,cam:[[0,2,16.5],[0,0,0]],build(g,p){g.
 K.pairs=(name,pal)=>add(name,pal,{span:8,cam:[[0,1,16.5],[0,0,0]],build(g,p){const r=maker(6),it=[['a red ball',()=>ball(.5,mat('#e2352b'))],['a blue box',()=>block(.85,.85,.85,mat('#2563d8'))],['a green cone',()=>mesh(new T.ConeGeometry(.55,1.05,40),mat('#1f9d57'))],['a yellow ring',()=>mesh(new T.TorusGeometry(.42,.17,16,48),mat('#f2b705'))],['a white pillar',()=>mesh(new T.CylinderGeometry(.35,.35,1.1,40),mat('#ffffff'))]];this.q=it.map(([t,f],i)=>{const a=i/5*6.283+.4,m=f(),l=label(t,.44,{color:p.ink,top:1}),s=stick(flat(p.a),.025);g.add(m,l,s);return{m,l,s,g:V(Math.cos(a)*3.3,Math.sin(a)*2.5,0),a:V((r()-.5)*8.5,(r()-.5)*6,(r()-.5)*2),b:V((r()-.5)*8.5,(r()-.5)*6,(r()-.5)*2)}});this.u=0},
   update(t,dt,b){this.u=near(this.u,b>=1?1:0,dt,1.3);const u=this.u;this.q.forEach((q,i)=>{q.m.position.lerpVectors(q.a,q.g,u);q.m.rotation.y=t*.7+i;q.m.rotation.x=.3;q.l.position.lerpVectors(q.b,q.g.clone().add(V(0,-1,0)),u);q.s.put(q.m.position,q.l.position);q.s.material.color.set(this.pal.a);q.s.visible=u<.97})}});
 
+/* ---------- the living formula ----------
+   Each part is a chip in the colour of its object in the scene, with a word under it. The chips light up in turn, and the
+   line below shows the same formula with the numbers of this moment.
+   MATH['scene:beat'] = [formula, numbers?], both functions that return TeX. A list of such pairs: one for each time the scene comes. */
+const hexOf=c=>{const p=cur.pal;return({a:p.a,b:p.b,c:p.c,d:p.d,i:p.ink,w:'#ffffff'})[c]||c};
+const inkOn=h=>{const c=C(h),[r,g,b]=[c.r,c.g,c.b];return .2126*r+.7152*g+.0722*b>.22?'#161616':'#ffffff'};
+const X=(col,tex,word)=>{const h=hexOf(col),q=`\\htmlClass{chip}{\\colorbox{${h}}{$\\textcolor{${inkOn(h)}}{\\displaystyle ${tex}}$}}`;return word?`\\underset{\\textsf{${word}}}{${q}}`:q};
+const num=(v,n=2)=>Number(v).toFixed(n).replace('-','{-}');
+const tex=(e,t)=>{katex.render(t,e,{displayMode:true,trust:true,strict:false,throwOnError:true});e.style.fontSize='';const w=e.scrollWidth/e.clientWidth;if(w>1.001)e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)/w*.985)+'px'};
+const pickMath=f=>{const m=typeof MATH==='undefined'?null:MATH[f.s+':'+(f.b||0)];if(!m)return null;if(!Array.isArray(m[0]))return m;return m[F.filter(q=>q.s===f.s&&(q.b||0)===(f.b||0)).indexOf(f)]||m[0]};
+let liveTex='',liveAt=0;
+// the width is only right when the maths fonts are here
+Promise.all(['KaTeX_Main','KaTeX_Size1','KaTeX_Size2','KaTeX_AMS','italic KaTeX_Math'].map(f=>document.fonts.load((f.startsWith('italic')?'italic 20px '+f.slice(7):'20px '+f)))).then(()=>{if(cur)mathShow()}).catch(()=>{});
+document.fonts.addEventListener?.('loadingdone',()=>{if(cur)mathShow()});
+function mathShow(){const m=pickMath(F[k]),e=$('math');liveTex='';if(!m||!e)return;tex(e,m[0]());const c=[...e.querySelectorAll('.chip')];c.forEach((q,i)=>{q.style.animationDuration=Math.max(3,c.length*1.1)+'s';q.style.animationDelay=(.8+i*1.1)+'s'});mathLive(1)}
+function mathLive(now){const m=pickMath(F[k]),e=$('live');if(!m||!m[1]||!e||(!now&&performance.now()-liveAt<120))return;liveAt=performance.now();const t=m[1]();if(t&&t!==liveTex){liveTex=t;tex(e,t)}}
+
 const TITLE="When we cannot trust it yet. The whole course in 3D";
 /* Advanced topics: the closing lecture */
 const L12=['memory and speed','physics in the loss','the unknown number','how sure is it','few labels','a new domain','time','attention','borrowed models','true explanations','strength has a price','repeat a result'];
@@ -360,60 +382,75 @@ K.bars('strength','red',[{v:[97.4,31.9,98.3,82],max:100,n:['normal:\nclean','nor
 K.loop('repeat','teal',['read the claim','build it small','same numbers?','change one thing','where does it break?'],{speed:.5,center:()=>''});
 const plan=n=>`Lecture ${n} (planned, no notebook yet)`;
 const F=[
-{ch:'Start: a small loss, a wrong answer',s:'fast',b:0,h:'The loss is tiny. The answer is dead.',p:'The network should follow the fast swing. After a short time it stops.',m:`<p>It obeys the equation almost perfectly: the loss is 0.4% of the loss of a swing that stands still at 1. Because a swing that hangs still at 0 also obeys the equation.</p><p>ML with Python asked: when can we trust a model? This course asks the next question: <b>what can we do when we cannot trust it yet?</b></p><p>Arrow keys to move. Drag to turn. T for less text.</p>`,l:'Lecture 2',nb:'L02/L02_03_when_training_fails'},
-{s:'road',b:0,ch:'Part 1: compute and physics',h:'Part 1: compute and physics.',p:'Lectures 1 to 3: why it does not fit, why it does not learn, and what the data can tell.',m:`<p>Lectures 1 and 2 have notebooks. The others are planned: here you get their main idea, and a small experiment.</p>`},
-{s:'memory',b:0,h:'Why does it not fit?',p:'Training keeps four things in memory. Only one of them is the model.',ctl:()=>slide('size','size',-1,1.6,.1,0,'g')+slide('batch','layer outputs',0,20,.5,2,' GB')+out('o1')+out('o2','small'),m:`<p>For each weight: the weight, its slope, and two notes of Adam. With 32-bit numbers that is 16 bytes. A model with 1 billion weights needs 4 GB to use, and 16 GB to train, <b>before</b> the layer outputs.</p>`,r:'Training needs at least four times the memory of the weights.',l:'Lecture 1',nb:'L01/L01_01_where_does_the_memory_go'},
-{s:'small',b:0,h:'The batch decides.',p:'Layer outputs of a small network, for three batch sizes.',m:`<p>The weights stay at 0.7 MB. The layer outputs grow with the batch, because the way back needs them.</p><p>Three ways out:</p><ul><li>16-bit numbers instead of 32 (mixed precision)</li><li>small batches, and one step after several of them (accumulation)</li><li>forget the outputs and compute them again (checkpointing): half the memory, more time</li></ul>`,code:`with torch.autocast("cuda", dtype=torch.float16):
+{ch:'Start: a small loss, a wrong answer',s:'fast',b:0,h:'The loss is tiny. The answer is dead.',p:'The network should follow the fast swing. After a short time it stops.',m:`<p>It obeys the equation almost perfectly: the loss is 0.4% of the loss of a swing that stands still at 1. Because a swing that hangs still at 0 also obeys the equation.</p>`,l:'Lecture 2',nb:'L02/L02_03_when_training_fails'},
+{ch:'Part 1: compute and physics',s:'memory',b:0,move:{size:[-1,.2,12]},h:'Why does it not fit?',p:'Training keeps four things in memory. Only one of them is the model.',ctl:()=>out('o1')+out('o2','small'),m:`<p>For each weight: the weight, its slope, and two notes of Adam. With 32-bit numbers that is 16 bytes. A model with 1 billion weights needs 4 GB to use, and 16 GB to train, <b>before</b> the layer outputs.</p>`,r:'Training needs at least four times the memory of the weights.',l:'Lecture 1',nb:'L01/L01_01_where_does_the_memory_go'},
+{s:'small',b:0,h:'The batch decides.',p:'Layer outputs of a small network, for three batch sizes.',m:`<p>The weights stay at 0.7 MB. The layer outputs grow with the batch, because the way back needs them.</p>`,code:`with torch.autocast("cuda", dtype=torch.float16):
     loss = loss_function(net(x), y)
 scaler.scale(loss).backward()  # or slopes become 0`,l:'Lecture 1',nb:'L01/L01_02_smaller_numbers_and_batches'},
-{s:'small',b:1,h:'You buy a GPU that is four times faster. How much faster is this training?',p:'Time of one step.',q:{o:['About 4 times','Almost not at all','2 times'],ok:1,why:'96% of the time goes into getting the data. The GPU waits. First measure where the time goes, then buy (Lecture 1).'}},
 {s:'heat',b:0,h:'Physics in the loss.',p:'A hot rod cools down. Place, time, and height = heat.',m:`<p>A PINN is a network that answers: how hot is it <b>here, now</b>? It never sees the solution. It sees the law.</p>`,l:'Lecture 2',nb:'L02/L02_02_a_hot_rod'},
-{s:'heat',b:1,h:'Check the law at many points.',p:'Every white dot asks: does your answer obey the equation here?',m:`<p>PyTorch gives the slopes of the output by place and by time (automatic differentiation). We put them into the heat equation. What is left over is the loss.</p><p>Fair comparison: the PINN reached an error of 0.00016 in 3.3 s. A simple grid solver: 0.00010 in 0.03 s.</p>`,code:`u_t  = d(u, t)
+{s:'heat',b:1,turn:0.22,h:'Check the law at many points.',p:'Every white dot asks: does your answer obey the equation here?',m:`<p>PyTorch gives the slopes of the output by place and by time (automatic differentiation).</p>`,code:`u_t  = d(u, t)
 u_xx = d(d(u, x), x)
 law  = ((u_t - k * u_xx) ** 2).mean()
 loss = law + weight * start_and_ends`,r:'A PINN earns its place when data is missing or a number is unknown. Not when a solver is enough.',l:'Lecture 2',nb:'L02/L02_02_a_hot_rod'},
-{s:'weights',b:0,h:'How important are the ends?',p:'Error of the PINN for five weights, average of 3 seeds. The steps of this picture are powers of ten.',m:`<p>Too small: it obeys the law and forgets where it started. Too large: it knows the start and ignores the law.</p><p>Better: build the start into the network, so that it cannot be wrong there. In our test this was the best (about 0.0001).</p>`,l:'Lecture 2',nb:'L02/L02_02_a_hot_rod'},
+{s:'weights',b:0,h:'How important are the ends?',p:'Error of the PINN for five weights, average of 3 seeds. The steps of this picture are powers of ten.',m:`<p>Too small: it obeys the law and forgets where it started. Too large: it knows the start and ignores the law.</p>`,l:'Lecture 2',nb:'L02/L02_02_a_hot_rod'},
 {s:'fast',b:1,h:'Cut the time into windows.',p:'Two windows: better, and not yet safe.',m:`<p>Solve a short piece. Its end is the start of the next piece. With two windows the result depends on the seed: errors of 0.23, 0.003 and 0.54.</p>`,l:'Lecture 2',nb:'L02/L02_03_when_training_fails'},
 {s:'fast',b:2,h:'Four windows: it holds.',p:'The error falls from 0.57 to 0.0002. The network is the same.',m:`<p>Longer training did not help. A smaller question did.</p>`,r:'When training fails, make the problem smaller before you make the network larger.',l:'Lecture 2',nb:'L02/L02_03_when_training_fails'},
-{s:'friction',b:0,h:'The law is known. One number is not.',p:'How strong is the friction? Move it until your swing fits the points.',ctl:()=>slide('fric','friction',0,1,.02,.04,'.2')+out('o1'),m:`<p>You just solved an <b>inverse problem</b>: from the measurements back to the cause. Training does the same, with the slope of the miss.</p><p>Can the data tell? If we measure only the first moment, almost every friction fits. Then the number is not <b>identifiable</b>, and a smarter model will not help.</p>`,r:'Before you search for a number, ask if the data contains it.',l:plan(3)},
-{ch:'Part 2: learning from little data',s:'road',b:1,h:'Part 2: learning from little data.',p:'Lectures 4 to 6: how sure, few labels, another place.'},
-{s:'crowd',b:0,h:'Ask a crowd of models.',p:'24 curves, each from another draw of the same points.',ctl:()=>slide('look','look at',-1,1,.05,0,'.2')+out('o1')+out('o2','small')+btn('again','New points'),m:`<p>Where there are points, they agree. Outside, they fly apart. The spread says: <b>here I do not know</b>.</p><p>Move the red ball. A large spread is a good warning. A small spread is not a promise: a crowd can be wrong together.</p>`,l:plan(4)},
-{s:'crowd',b:0,h:'A model says "90% sure" 100 times, and is right 70 times. What is wrong?',ctl:()=>slide('look','look at',-1,1,.05,0,'.2'),q:{o:['Nothing, 70% is good','It is badly calibrated','The data is too small'],ok:1,why:'Calibrated means: when it says 90%, it is right in about 90% of these cases. This can be measured, and often repaired, on validation data.'}},
-{s:'cloud',b:0,h:'600 pictures, 20 labels.',p:'The coloured ones have a label. What can the grey ones teach?',m:`<p>A lot: the shape of the world. Pictures of the same digit lie together, and you see it without a single label.</p><ul><li><b>Transfer:</b> start from a network that learned on other data.</li><li><b>Augmentation:</b> move and turn the pictures you have.</li><li><b>Self-supervised:</b> learn first that two changed versions of one picture belong together.</li></ul>`,l:plan(5)},
-{s:'cloud',b:1,h:'The structure was there all the time.',p:'Now with all the labels. Turn it.',r:'Labels are expensive. Structure is free. Use the structure first.',l:plan(5)},
-{s:'shift',b:0,h:'A new place is a new exam.',p:'Push the world, and watch a model that was fine at home.',ctl:()=>slide('move','the world moves',0,1,.05,0,'%')+out('o1')+out('o2','small'),m:`<p>Leave one <b>domain</b> out: train on some cameras, test on another one. This score is lower than the random split, and it is the honest one.</p><p>Many clever methods for new domains did not beat a simple, careful training when they were compared fairly (<a href="https://arxiv.org/abs/2007.01434" target="_blank" rel="noopener">Gulrajani and Lopez-Paz, 2020</a>).</p>`,l:plan(6)},
-{ch:'Part 3: sequences and borrowed models',s:'road',b:2,h:'Part 3: sequences and borrowed models.',p:'Lectures 7 to 9: time, attention, and standing on the work of others.'},
-{s:'series',b:0,h:'First beat "like three days ago".',p:'A made-up series. The simple guess follows it, three days late.',m:`<p>With time, never split at random: you would learn from tomorrow. Train on the past, test on the future.</p><p>Then compare with the simplest guess: the last value that you know. It is hard to beat, and many papers forget to show it.</p>`,code:`train, test = series[:cut], series[cut:]
+{s:'friction',b:0,move:{fric:[0,.6,12]},h:'The law is known. One number is not.',p:'How strong is the friction? Try, until the swing fits the points.',ctl:()=>out('o1'),m:`<p>This is an <b>inverse problem</b>: from the measurements back to the cause. Training does the same, with the slope of the miss.</p>`,r:'Before you search for a number, ask if the data contains it.',l:plan(3)},
+{ch:'Part 2: learning from little data',s:'crowd',b:0,move:{look:[-1,1,14]},tap:['again',10],h:'Ask a crowd of models.',p:'24 curves, each from another draw of the same points.',ctl:()=>out('o1')+out('o2','small'),m:`<p>Where there are points, they agree. Outside, they fly apart. The spread says: <b>here I do not know</b>.</p>`,l:plan(4)},
+{s:'cloud',b:0,h:'600 pictures, 20 labels.',p:'The coloured ones have a label. What can the grey ones teach?',m:`<p>A lot: the shape of the world. Pictures of the same digit lie together, and you see it without a single label.</p>`,l:plan(5)},
+{s:'cloud',b:1,h:'The structure was there all the time.',p:'The same points, now with all the labels.',r:'Labels are expensive. Structure is free. Use the structure first.',l:plan(5)},
+{s:'shift',b:0,move:{move:[0,1,12]},h:'A new place is a new exam.',p:'The world moves, and a model that was fine at home fails.',ctl:()=>out('o1')+out('o2','small'),m:`<p>Leave one <b>domain</b> out: train on some cameras, test on another one. This score is lower than the random split, and it is the honest one.</p>`,l:plan(6)},
+{ch:'Part 3: sequences and borrowed models',s:'series',b:0,h:'First beat "like three days ago".',p:'A made-up series. The simple guess follows it, three days late.',m:`<p>With time, never split at random: you would learn from tomorrow. Train on the past, test on the future.</p>`,code:`train, test = series[:cut], series[cut:]
 baseline = series[cut - 3 : -3]`,r:'In time, a random split is leakage.',l:plan(7)},
-{s:'att',b:0,h:'Attention: look back at the right place.',p:'The question is the last letter. Which digit came after it before?',m:`<p>These arcs are real: they come from a small network that we trained. The thick arc is where it looks.</p><p>Every token asks a question (<b>query</b>). Every earlier token shows a label (<b>key</b>) and has a content (<b>value</b>). Compare, and take the content where they match.</p>`,code:`weights = softmax(query @ keys.T / sqrt(d))
+{s:'att',b:0,h:'Attention: look back at the right place.',p:'The question is the last letter. Which digit came after it before?',m:`<p>These arcs are real: they come from a small network that we trained. The thick arc is where it looks.</p>`,code:`weights = softmax(query @ keys.T / sqrt(d))
 answer  = weights @ values`,l:'Planned as Lecture 8. Until then, see Generative models, Lecture 2',nb:'../generative/L02/L02_02_attention'},
 {s:'att',b:1,h:'Another text, another place.',p:'The same weights in the network. The look is computed from the text.',m:`<p>A model without attention, which only saw the average of the text, was right in 38% of the texts. With attention: 100%.</p>`,r:'A layer has fixed weights. Attention computes its weights from the input.',l:'Generative models, Lecture 2',nb:'../generative/L02/L02_02_attention'},
-{s:'cloud',b:2,h:'Borrow a model: similar things are near.',p:'A trained network turns every input into a point. Then ask the neighbours.',ctl:()=>out('o1')+btn('next','Another picture'),m:`<p>Such a point is an <b>embedding</b>. Often this is enough: take the points of a pretrained model, and train a small, simple model on top.</p>`,l:plan(9)},
-{s:'lora',b:0,h:'LoRA: freeze the wall, train two strips.',p:'How many weights do we really train?',ctl:()=>slide('rank','width',1,8,1,4)+out('o1')+out('o2','small'),m:`<p>The large table stays as it is. We train two thin ones, and add their product (<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu and others, 2021</a>).</p>`,code:`y = frozen(x) + B(A(x))   # A and B are thin`,l:plan(9)},
-{s:'lora',b:0,h:'200 examples, and a large pretrained model. What do you try first?',q:{o:['Train all of its weights','Use its embeddings and a simple model on top','Train a new network from zero'],ok:1,why:'It is cheap, fast, and hard to overfit. If it is not enough, then LoRA. Training everything on 200 examples mostly memorizes them.'}},
-{ch:'Part 4: trust, and check the check',s:'road',b:3,h:'Part 4: check the check.',p:'Lectures 10 to 12: explanations, strength, and other people\'s results.'},
-{s:'cheat',b:0,h:'Is the explanation itself true?',p:'We planted a reason: the left edge. The map finds it.',m:`<p>This is how you test a method that explains: use a model where you <b>know</b> the reason. All 8 of the strongest pixels are on the planted edge.</p><p>Two more tests: shuffle the labels, or make the weights random. The map must change. If it stays, it only draws the picture.</p>`,l:'Planned as Lecture 10. Start: ML with Python, Lecture 10',nb:'../ml/L10/L10_03_test_the_explanation'},
-{s:'cheat',b:1,h:'And an honest network.',p:'No planted reason. It looks at the shape.',r:'Never show an explanation that you did not test.',l:'ML with Python, Lecture 10',nb:'../ml/L10/L10_03_test_the_explanation'},
-{s:'cheat',b:0,h:'You shuffle the answers and train again. The explanation map looks the same. So?',q:{o:['The method is stable, good','The map does not show what the model learned','The network is too small'],ok:1,why:'The model learned nonsense, and the map did not notice. So it cannot tell you about learning.'}},
-{s:'strength',b:0,h:'Strength has a price. Usually.',p:'Right answers, average of 5 seeds.',m:`<p>We trained on the worst small changes. The worst case went from 32% to 82%. On these small digits the clean score did not fall.</p><p>With real photos it usually does, and one round of training costs several times more. And a model that is strong against one change can be weak against another: moved pictures stayed at 54%.</p>`,r:'Strong against what? Always say it.',l:'Planned as Lecture 11. Start: ML with Python, Lecture 11',nb:'../ml/L11/L11_03_train_for_trouble'},
-{s:'repeat',b:0,h:'Do it yourself: repeat a result.',p:'The last exam for a paper, and for you.',m:`<ul><li>Read one claim. Not the whole paper.</li><li>Build the smallest version that can show it.</li><li>Same numbers? Several seeds, and the simple baseline.</li><li>Change one thing.</li><li>Find where it breaks. That is the part you learn from.</li></ul><p>You did this already: the fast swing at the start is a known failure of PINNs (<a href="https://arxiv.org/abs/2109.01050" target="_blank" rel="noopener">Krishnapriyan and others, 2021</a>).</p>`,l:plan(12)},
+{s:'cloud',b:2,tap:['next',5],h:'Borrow a model: similar things are near.',p:'A trained network turns every input into a point. Then ask the neighbours.',ctl:()=>out('o1'),m:`<p>Such a point is an <b>embedding</b>. Often this is enough: take the points of a pretrained model, and train a small, simple model on top.</p>`,l:plan(9)},
+{s:'lora',b:0,move:{rank:[1,8,14,1]},h:'LoRA: freeze the wall, train two strips.',p:'Only the thin strips learn.',ctl:()=>out('o1')+out('o2','small'),m:`<p>The large table stays as it is. We train two thin ones, and add their product (<a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener">Hu and others, 2021</a>).</p>`,code:`y = frozen(x) + B(A(x))   # A and B are thin`,l:plan(9)},
+{ch:'Part 4: trust, and check the check',s:'cheat',b:0,h:'Is the explanation itself true?',p:'We planted a reason: the left edge. The map finds it.',m:`<p>This is how you test a method that explains: use a model where you <b>know</b> the reason. All 8 of the strongest pixels are on the planted edge.</p>`,l:'Planned as Lecture 10. Start: ML with Python, Lecture 10',nb:'../ml/L10/L10_03_test_the_explanation'},
+{s:'strength',b:0,h:'Strength has a price. Usually.',p:'Right answers, average of 5 seeds.',m:`<p>We trained on the worst small changes. The worst case went from 32% to 82%. On these small digits the clean score did not fall.</p>`,r:'Strong against what? Always say it.',l:'Planned as Lecture 11. Start: ML with Python, Lecture 11',nb:'../ml/L11/L11_03_train_for_trouble'},
 {ch:'What to do when it fails',s:'road',b:99,h:'When you cannot trust it yet.',p:'One line for each lecture.',m:`<ul><li>It does not fit: smaller numbers, smaller batches.</li><li>It does not learn: make the problem smaller.</li><li>A number is missing: ask if the data contains it.</li><li>How sure? Ask a crowd, then check on data.</li><li>Few labels: borrow structure.</li><li>A new place: test on a place you left out.</li><li>Time: train on the past only.</li><li>An explanation: plant a reason, and see if it is found.</li></ul>`},
 {s:'fast',b:2,h:'It follows. And you know why.',p:'The same network as at the start.',end:1},
 ];
+Object.assign(P,{size:0,batch:2,fric:.04,look:0,move:0,rank:4}); // where the moving values start
+
+/* the formulas: colours as in the scene, numbers of this moment */
+const r_=String.raw, ATT=[()=>X('#ffd35a',r_`a_i`,'the thick arc')+r_`=\frac{e^{\,q\cdot k_i/\sqrt d}}{\sum_j e^{\,q\cdot k_j/\sqrt d}}`+r_`,\quad\sum_i a_i\,`+X('c','v_i','digit')];
+const LAW=[()=>X('d',r_`x''+\omega^2x`,'the law')+r_`=0,\qquad `+X('i','x(0)=1','the start'),()=>r_`x=0\text{ also obeys the law, and not the start}`];
+const WIN=[()=>X('a',r_`x_{2}(0)`,'next window')+'='+X('b',r_`x_{1}(T)`,'end of this one')+r_`,\qquad x''+\omega^2x=0`];
+const MATH={
+'fast:0':LAW,'fast:1':WIN,'fast:2':WIN,
+'memory:0':[()=>r_`\text{bytes}=n\cdot\big(`+X('a','4','weights')+'+'+X('b','4','slopes')+'+'+X('c','8','Adam')+r_`\big)+`+X('d',r_`\text{outputs}`),()=>{const n=10**(P.size??0);return r_`${num(n,1)}\cdot 16+${num(P.batch??2,0)}=${num(n*16+(P.batch??2),1)}\text{ GB}`}],
+'small:0':[()=>r_`\text{memory}=0.7\text{ MB}+`+X('a','B','batch')+r_`\times`+X('c',r_`1.18\text{ MB}`,'one picture'),()=>r_`256\times1.18=302\text{ MB}`],
+'heat:0':[()=>X('a','u(x,t)','height = heat')+r_`\;\approx\;\text{net}(x,t)`],
+'heat:1':[()=>r_`L=\frac1N\sum\Big(`+X('b',r_`\frac{\partial u}{\partial t}`,'cooling')+'-k\\,'+X('a',r_`\frac{\partial^2u}{\partial x^2}`,'bend')+r_`\Big)^2+\lambda\,(\dots)`],
+'weights:0':[()=>r_`L=`+X('b',r_`L_{\text{law}}`)+'+'+X('a',r_`\lambda`,'this number')+r_`\cdot`+X('c',r_`L_{\text{start, ends}}`)],
+'friction:0':[()=>r_`x''+`+X('a','c','unknown')+r_`\,x'+4x=0`,()=>r_`\min_c\textstyle\sum_i\big(x_c(t_i)-x_i\big)^2\quad `+X('a',`c=${num(P.fric??.04)}`)],
+'crowd:0':[()=>X('d','s(x)','I do not know')+r_`=\sqrt{\frac1{24}\sum_{k=1}^{24}\big(`+X('b','f_k(x)','one curve')+r_`-\bar f(x)\big)^2}`],
+'cloud:0':[()=>X('a',r_`20`,'with a label')+r_`\;+\;`+X('c','580','only the shape')+'=600'],
+'cloud:1':[()=>r_`\hat y(x)=\text{most common label in }`+X('a',r_`N_k(x)`,'the k nearest')],
+'cloud:2':[()=>X('a','z=f(x)','a point')+r_`\qquad\text{near}=\arg\min_i\|z-z_i\|`],
+'shift:0':[()=>r_`\frac1D\sum_{d=1}^{D}\text{err}\big(\text{train: }`+X('b',r_`\text{all but }d`)+r_`,\;\text{test: }`+X('d','d')+r_`\big)`,()=>r_`d=\text{one place that we left out}`],
+'series:0':[()=>X('#c25700',r_`\hat y_t`,'the guess')+'='+X('b',r_`y_{t-3}`,'three days ago')],
+'att:0':ATT,'att:1':ATT,
+'lora:0':[()=>X('c',"W'",'new')+'='+X('c','W','frozen')+'+'+X('a',r_`B\,A`,'thin'),()=>{const r=P.rank??4;return r_`2\cdot4096\cdot ${r}=${(8192*r).toLocaleString('en').replace(/,/g,r_`\,`)}\;\text{ of }\;4096^2`}],
+'cheat:0':[()=>X('d','e_i','red')+r_`=f(x)-f(x\setminus i)`,()=>r_`\text{planted: }`+X('i',r_`\text{left edge}`)],
+'strength:0':[()=>r_`\min_w\;`+X('d',r_`\max_{\|\delta\|\le\epsilon}`,'worst small change')+r_`\;L\big(w,\;`+X('c',r_`x+\delta`)+r_`,\;y\big)`],
+};
 
 /* ---------- player ---------- */
-let k=0,cur=null,t0=0,now=0,from={p:V(0,0,15),l:V(0,0,0)},look=V(0,0,0),pos=V(0,0,15),tw=1,dur=1.6,busy=false;
+let tapped=0,k=0,cur=null,t0=0,now=0,from={p:V(0,0,15),l:V(0,0,0)},look=V(0,0,0),pos=V(0,0,15),tw=1,dur=1.6,busy=false;
 const mouse={x:0,y:0},orb={x:0,y:0,on:false,held:0},score={};
 let chapter=-1;const CH=[];F.forEach((f,i)=>{if(f.ch){CH.push({name:f.ch,i,n:0,steps:[]});}CH.at(-1).n++;CH.at(-1).steps.push(i);f.k=CH.length-1});
 const wide=()=>innerWidth>innerHeight;
-function fit(f){const c=f.c||S[f.s].cam||[[0,1.2,17],[0,0,0]],p=V(...c[0]),l=V(...c[1]),a=innerWidth/innerHeight;const z=a<1?1.95*Math.max(1,.62/a):1.13*Math.max(1,1.7/a);p.sub(l).multiplyScalar(z).add(l);return{p,l}}
+function fit(f){const c=f.c||S[f.s].cam||[[0,1.2,17],[0,0,0]],p=V(...c[0]),l=V(...c[1]),a=innerWidth/innerHeight;const n=F.indexOf(f),turn=f.turn??(!f.c&&n&&F[n-1].s===f.s?(F[n-1].turned>0?-.3:.35):0);f.turned=turn;if(turn)p.sub(l).applyAxisAngle(UP,turn).add(l);const z=a<1?1.95*Math.max(1,.62/a):1.13*Math.max(1,1.7/a);p.sub(l).multiplyScalar(z).add(l);return{p,l}}
 function quiz(f){const q=f.q,done=score[k];return `<div class="quiz">`+q.o.map((o,i)=>`<button data-q="${i}" class="${done===undefined?'':i===q.ok?'yes':i===done?'no':''}">${o}</button>`).join('')+(done===undefined?'':`<p>${done===q.ok?'Yes. ':'Not this one. '}${q.why}</p>`)+'</div>'}
-function results(){const q=F.map((f,i)=>[f,i]).filter(([f])=>f.q),ok=q.filter(([f,i])=>score[i]===f.q.ok).length,miss=q.filter(([f,i])=>score[i]!==f.q.ok);
+function results(){const q=F.map((f,i)=>[f,i]).filter(([f])=>f.q);if(!q.length)return'';const ok=q.filter(([f,i])=>score[i]===f.q.ok).length,miss=q.filter(([f,i])=>score[i]!==f.q.ok);
   return `<div class="out">${ok} of ${q.length} questions right</div>`+(miss.length?`<div class="more"><p>Look again at:</p><ul>${miss.map(([f,i])=>`<li><button class="go" data-go="${i}">${CH[f.k].name}</button>${score[i]===undefined?' (not answered)':''}</li>`).join('')}</ul></div>`:'<p>All of them. You can read any model with these questions.</p>')}
 function text(f){
   const code=f.code?`<pre class="more">${f.code.split('\n').map((l,i)=>`<span data-line="${i}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')||' '}</span>`).join('')}</pre>`:'';
   const src=f.nb?`<div class="src more">${f.l?f.l+': ':''}<a href="../${f.nb}.html" target="_blank" rel="noopener">open the notebook</a></div>`:f.l?`<div class="src more">${f.l}</div>`:'';
-  return `<div><h1>${f.h||''}</h1>${f.p?`<p>${f.p}</p>`:''}${f.m?`<div class="more">${f.m}</div>`:''}${code}${f.ctl?`<div class="ctl">${f.ctl()}</div>`:''}${f.q?quiz(f):''}${f.end?results():''}${f.r?`<p class="key more">${f.r}</p>`:''}${src}</div>`;
+  return `<div><h1>${f.h||''}</h1>${f.p?`<p>${f.p}</p>`:''}${pickMath(f)?`<div class="math" id="math"></div>${pickMath(f)[1]?'<div class="math live" id="live"></div>':''}`:''}${f.m?`<div class="more">${f.m}</div>`:''}${code}${f.ctl?`<div class="ctl">${f.ctl()}</div>`:''}${f.q?quiz(f):''}${f.end?results():''}${f.r?`<p class="key more">${f.r}</p>`:''}${src}</div>`;
 }
 function show(jump){
   const f=F[k],s=S[f.s],same=cur===s;cur=s;for(const n in S)S[n].g.visible=S[n]===s;t0=now;s.b=f.b||0;
@@ -421,7 +458,7 @@ function show(jump){
   const e=$('side');e.innerHTML=text(f);e.scrollTop=0;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
   $('num').textContent=`${k+1} / ${F.length}`;[...$('chap').children].forEach((b,i)=>b.style.setProperty('--f',i<f.k?1:i>f.k?0:(k-CH[i].i+1)/CH[i].n));
   const w=fit(f);dur=f.dur||1.8;orb.x=orb.y=0;if(same&&!jump&&!calm){from={p:pos.clone(),l:look.clone()};tw=0}else{from={p:w.p.clone().sub(w.l).multiplyScalar(1.12).add(w.l),l:w.l.clone()};tw=calm?1:0}
-  s.enter?.(s.b,same&&!jump);history.replaceState(null,'',location.search+'#'+(k+1));
+  s.enter?.(s.b,same&&!jump);mathShow();history.replaceState(null,'',location.search+'#'+(k+1));
 }
 function go(d){to(k+d)}
 function to(n){n=clamp(n,0,F.length-1);if(n===k||busy)return;const diff=F[n].s!==F[k].s;k=n;if(!diff||calm)return show();
@@ -438,7 +475,7 @@ addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;con
 $('mx').onclick=()=>$('map').close();$('mp').onclick=mapp;
 $('side').addEventListener('input',e=>{const d=e.target.dataset;if(!d.k)return;P[d.k]=+e.target.value;document.querySelector(`[data-v="${d.k}"]`).textContent=show1(P[d.k],d.f);cur.changed?.(d.k)});
 const words=()=>{const f=document.body.classList.toggle('film');$('tx').textContent=f?'More text':'Less text'},full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
-$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);$('tx').onclick=words;$('fs').onclick=full;
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);$('tx').onclick=words;$('fs').onclick=full;if(innerWidth<innerHeight*.8)words();
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||$('map').open)return;const r=e.target.type==='range';if(r&&e.key.startsWith('Arrow'))return;const q=e.key.toLowerCase();
   if(q==='arrowright'||q==='pagedown'||(q===' '&&e.target===document.body)){e.preventDefault();go(1)}else if(q==='arrowleft'||q==='pageup'){e.preventDefault();go(-1)}else if(q==='t')words();else if(q==='m')mapp();else if(q==='f')full();else if(q==='home')to(0)});
 const cv=R.domElement;cv.addEventListener('pointerdown',e=>{orb.on=true;orb.px=e.clientX;orb.py=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
@@ -448,13 +485,16 @@ addEventListener('pointerup',e=>{if(e.target.type==='range')e.target.blur()});
 function size(){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();tw=1}
 addEventListener('resize',size);
 const rel=V(0,0,0),side=V(0,0,0);
-function frame(ms,sim){const n=ms/1000,dt=Math.min(.05,Math.max(0,n-now));now=n;const f=F[k],s=cur,e=fit(f);tw=Math.min(1,tw+dt/dur);const u=ease(tw);
+function frame(ms,sim){const n=ms/1000,dt=Math.min(.05,Math.max(0,n-now));now=n;const f=F[k],s=cur,e=fit(f);tw=Math.min(1,tw+dt/dur);const u=ease(tw),age=now-t0;
+  if(f.move)for(const [q,[a,b,T,st]] of Object.entries(f.move)){let v=mix(a,b,clamp((.5-.5*Math.cos(age*6.2832/T))*1.16-.08));if(st)v=+(Math.round(v/st)*st).toFixed(3);if(P[q]!==v){P[q]=v;s.changed?.(q)}}
+  if(f.tap){const w=f.tap.slice(0,-1),i=Math.floor(age/f.tap.at(-1));if(i>0&&i!==tapped){const d=w[i%w.length];(s[d]||DO[d])?.call(s)}tapped=i}
+  const drift=calm?0:.2*Math.sin(age*.21)*(orb.on?0:1);
   pos.lerpVectors(from.p,e.p,u);look.lerpVectors(from.l,e.l,u);rel.copy(pos).sub(look);const dist=rel.length();
-  const mx=calm?0:mouse.x*.09,my=calm?0:-mouse.y*.06;rel.applyAxisAngle(UP,orb.x+mx);side.crossVectors(UP,rel).normalize();rel.applyAxisAngle(side,-clamp(orb.y+my,-.9,1.4-Math.asin(clamp(rel.y/dist,-1,1))));
+  const mx=calm?0:mouse.x*.09,my=calm?0:-mouse.y*.06;rel.applyAxisAngle(UP,orb.x+mx+drift);side.crossVectors(UP,rel).normalize();rel.applyAxisAngle(side,-clamp(orb.y+my,-.9,1.4-Math.asin(clamp(rel.y/dist,-1,1))));
   cam.position.copy(look).add(rel);cam.lookAt(look);cam.near=dist*.02;cam.far=Math.max(60,dist*12);
   const w=innerWidth,h=innerHeight,sh=wide()?[-.19,.01]:[0,.275];cam.setViewOffset(w,h,sh[0]*w,sh[1]*h,w,h);
   sky.position.copy(cam.position);sky.scale.setScalar(cam.far*.5);const sp=f.span||s.span||9;sun.position.copy(look).add(V(-.55,1.1,.8).multiplyScalar(sp*2));sun.target.position.copy(look);const q=sun.shadow.camera;q.left=q.bottom=-sp;q.right=q.top=sp;q.near=sp*.05;q.far=sp*6;q.updateProjectionMatrix();sun.shadow.normalBias=sp*.003;
-  s.update?.(now-t0,dt,s.b);for(const m of faces)if(m.parent)m.quaternion.copy(cam.quaternion);
+  s.update?.(now-t0,dt,s.b);mathLive(sim);for(const m of faces)if(m.parent)m.quaternion.copy(cam.quaternion);
   if(sim)return;R.render(world,cam);requestAnimationFrame(frame)}
 await Promise.race([document.fonts.load('700 100px "Bricolage Grotesque"'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
 for(const m of faces){const t=m.t;m.t=null;m.set(t)}
@@ -466,12 +506,12 @@ if(at){document.head.insertAdjacentHTML('beforeend','<style>#side *{animation:no
 if(/[?&]check/.test(location.search)){const bad=[];let q=0;const say=(i,m)=>bad.push(`step ${i+1}: ${m}`);
   for(let i=0;i<F.length;i++){k=i;try{show(true);const e=$('side');
     for(let j=0;j<60;j++)frame((q+=1/30)*1000,1);
-    e.querySelectorAll('pre').forEach(p=>{if(p.scrollWidth>p.clientWidth+1)say(i,'code is cut')});if(e.scrollHeight>e.clientHeight+2)say(i,`text is ${e.scrollHeight-e.clientHeight}px too high`);
+    e.querySelectorAll('pre').forEach(p=>{if(p.scrollWidth>p.clientWidth+1)say(i,'code is cut')});e.querySelectorAll('.math').forEach(p=>{if(p.scrollWidth>p.clientWidth+2)say(i,'formula is cut');if(parseFloat(getComputedStyle(p).fontSize)<11)say(i,'formula is tiny: '+getComputedStyle(p).fontSize);if(!p.textContent)say(i,'formula is empty');if(/NaN|undefined|Infinity/.test(p.textContent))say(i,'bad number in the formula')});if(e.scrollHeight>e.clientHeight+2)say(i,`text is ${e.scrollHeight-e.clientHeight}px too high`);
     for(const r of e.querySelectorAll('input'))for(const v of [r.min,r.max,P[r.dataset.k]]){r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}));for(let j=0;j<8;j++)frame((q+=1/30)*1000,1)}
     e.querySelectorAll('[data-do]').forEach(b=>{b.click();for(let j=0;j<8;j++)frame((q+=1/30)*1000,1)});
     e.querySelectorAll('.out').forEach(o=>{if(!o.textContent.trim())say(i,'empty output '+o.id);if(/NaN|undefined|Infinity/.test(o.textContent))say(i,'bad number: '+o.textContent)});
     if(F[i].q){$('side').querySelector(`[data-q="${F[i].q.ok}"]`).click();if($('side').querySelectorAll('.yes').length!==1)say(i,'quiz')}}catch(x){say(i,x.message)}}
-  if(!/^\d+ of \d+/.test($('side').textContent.match(/\d+ of \d+ questions right/)?.[0]||''))say(k,'no result');document.body.dataset.check=bad.length?bad.join(' | '):`all ${F.length} steps fine, `+$('side').textContent.match(/\d+ of \d+ questions right/)?.[0]}
+  if(F.some(f=>f.q)&&!/^\d+ of \d+/.test($('side').textContent.match(/\d+ of \d+ questions right/)?.[0]||''))say(k,'no result');document.body.dataset.check=bad.length?bad.join(' | '):`all ${F.length} steps fine`}
 
 </script>
 </body>

@@ -7,6 +7,8 @@
 <meta name="description" content="Generative models in one 3D lecture: tokens, attention, diffusion, video, evaluation, security.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
 <style>
 :root{--ink:#111;--low:#fff;--film:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif}
 *{box-sizing:border-box}
@@ -24,6 +26,9 @@ h1{font-weight:700;font-size:clamp(26px,3.1vw,54px);line-height:1.05;letter-spac
 body.film #side .more{display:none}body.film h1{font-size:clamp(30px,4.1vw,68px)}body.film #side>div{margin:auto 0 0}
 pre{font:500 clamp(12px,.88vw,16px)/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;margin:1em 0 0;padding:.75em .9em;border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow-x:auto}
 pre span{display:block;padding:0 .3em;border-radius:5px;transition:background .2s}pre span.on{background:color-mix(in srgb,var(--ink) 24%,transparent)}
+.math{font-size:clamp(17px,1.5vw,27px);margin:.9em 0 0;padding:4px;overflow:hidden}.math.live{font-size:clamp(16px,1.3vw,24px);margin-top:.35em;opacity:.95}.math .katex-display{margin:0;text-align:left}.math .katex-display>.katex{text-align:left;white-space:nowrap}
+.math .fcolorbox,.math .colorbox{border-radius:.28em}.math .chip{animation:lit 5s infinite}
+@keyframes lit{0%{filter:none}4%,15%{filter:brightness(1.22) drop-shadow(0 0 .35em var(--ink))}22%,100%{filter:none}}
 .ctl{margin-top:1.1em;font-size:clamp(15px,1.1vw,18px)}
 .ctl label{display:grid;grid-template-columns:minmax(6.5em,auto) 1fr 4.2em;gap:.8em;align-items:center;margin:.3em 0;font-variant-numeric:tabular-nums}
 .ctl b{text-align:right}
@@ -218,7 +223,7 @@ K.gate=(name,pal)=>add(name,pal,{span:8,cam:[[0,4.6,16.5],[0,-.3,0]],build(g,p){
    put('o1',`found ${tp} of 20\nfalse alarms: ${fp}`);put('o2',`recall ${pc(tp/20)}, precision ${tp+fp?pc(tp/(tp+fp)):'none said yes'}, right in total ${100-fp-fn}%`)}});
 
 /* fitting curves, live */
-function polyfit(x,y,deg,lam=0){const n=deg+1,A=[...Array(n)].map(()=>Array(n+1).fill(0)),B=v=>{const o=[1,v];for(let i=2;i<n;i++)o.push(2*v*o[i-1]-o[i-2]);return o.slice(0,n)};x.forEach((v,k)=>{const b=B(v);for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=b[i]*b[j];A[i][n]+=b[i]*y[k]}});for(let i=0;i<n;i++)A[i][i]+=(i?lam*(1+i*i*.6):0)+1e-9;
+function polyfit(x,y,deg,lam=0){const n=deg+1,A=[...Array(n)].map(()=>Array(n+1).fill(0)),B=v=>{const o=[1,v];for(let i=2;i<n;i++)o.push(2*v*o[i-1]-o[i-2]);return o.slice(0,n)};x.forEach((v,k)=>{const b=B(v);for(let i=0;i<n;i++){for(let j=0;j<n;j++)A[i][j]+=b[i]*b[j];A[i][n]+=b[i]*y[k]}});for(let i=0;i<n;i++)A[i][i]+=(i?lam:0)+1e-9;
   for(let i=0;i<n;i++){let m=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;[A[i],A[m]]=[A[m],A[i]];for(let j=i+1;j<n;j++){const q=A[j][i]/A[i][i];for(let l=i;l<=n;l++)A[j][l]-=q*A[i][l]}}const w=Array(n);for(let i=n-1;i>=0;i--){w[i]=A[i][n];for(let j=i+1;j<n;j++)w[i]-=A[i][j]*w[j];w[i]/=A[i][i]}return v=>B(v).reduce((s,b,i)=>s+b*w[i],0)}
 K.fit=(name,pal,mode='degree')=>add(name,pal,{span:8,cam:[[1,1.6,16.5],[0,.1,0]],build(g,p){g.add(floorOf(p.floor,-3.2));const tr=this.tr=x=>.9*Math.sin(3.1*x+.4)+.25*x;this.sd=4;this.draw=()=>{const r=maker(this.sd*97+3);r();const lim=mode==='crowd'?.55:1;this.x=[...Array(14)].map((_,i)=>(-1+2*(i+.2+.6*r())/14)*lim);this.y=this.x.map(v=>tr(v)+.17*normal(r));this.nx=[...Array(40)].map((_,i)=>-.97+1.94*i/39);this.ny=this.nx.map(v=>tr(v)+.17*normal(r));this.crowd=null};this.draw();
   this.W=(x,y)=>V(x*4.6,clamp(y,-2,2)*1.7+.1,0);this.b1=many(new T.SphereGeometry(.2,24,16),mat('#fff'),14);this.b2=many(new T.SphereGeometry(.1,14,10),mat('#fff'),40);g.add(this.b1,this.b2);this.l=curve(mat(p.a),.075);g.add(this.l);this.cs=[...Array(24)].map(()=>{const c=curve(mat(p.b,{transparent:true,opacity:.75}),.028);c.castShadow=false;g.add(c);return c});this.tl=curve(flat(p.ink),.022);g.add(this.tl)},
@@ -333,6 +338,23 @@ K.versus=(name,pal)=>add(name,pal,{span:8,cam:[[0,2,16.5],[0,0,0]],build(g,p){g.
 K.pairs=(name,pal)=>add(name,pal,{span:8,cam:[[0,1,16.5],[0,0,0]],build(g,p){const r=maker(6),it=[['a red ball',()=>ball(.5,mat('#e2352b'))],['a blue box',()=>block(.85,.85,.85,mat('#2563d8'))],['a green cone',()=>mesh(new T.ConeGeometry(.55,1.05,40),mat('#1f9d57'))],['a yellow ring',()=>mesh(new T.TorusGeometry(.42,.17,16,48),mat('#f2b705'))],['a white pillar',()=>mesh(new T.CylinderGeometry(.35,.35,1.1,40),mat('#ffffff'))]];this.q=it.map(([t,f],i)=>{const a=i/5*6.283+.4,m=f(),l=label(t,.44,{color:p.ink,top:1}),s=stick(flat(p.a),.025);g.add(m,l,s);return{m,l,s,g:V(Math.cos(a)*3.3,Math.sin(a)*2.5,0),a:V((r()-.5)*8.5,(r()-.5)*6,(r()-.5)*2),b:V((r()-.5)*8.5,(r()-.5)*6,(r()-.5)*2)}});this.u=0},
   update(t,dt,b){this.u=near(this.u,b>=1?1:0,dt,1.3);const u=this.u;this.q.forEach((q,i)=>{q.m.position.lerpVectors(q.a,q.g,u);q.m.rotation.y=t*.7+i;q.m.rotation.x=.3;q.l.position.lerpVectors(q.b,q.g.clone().add(V(0,-1,0)),u);q.s.put(q.m.position,q.l.position);q.s.material.color.set(this.pal.a);q.s.visible=u<.97})}});
 
+/* ---------- the living formula ----------
+   Each part is a chip in the colour of its object in the scene, with a word under it. The chips light up in turn, and the
+   line below shows the same formula with the numbers of this moment.
+   MATH['scene:beat'] = [formula, numbers?], both functions that return TeX. A list of such pairs: one for each time the scene comes. */
+const hexOf=c=>{const p=cur.pal;return({a:p.a,b:p.b,c:p.c,d:p.d,i:p.ink,w:'#ffffff'})[c]||c};
+const inkOn=h=>{const c=C(h),[r,g,b]=[c.r,c.g,c.b];return .2126*r+.7152*g+.0722*b>.22?'#161616':'#ffffff'};
+const X=(col,tex,word)=>{const h=hexOf(col),q=`\\htmlClass{chip}{\\colorbox{${h}}{$\\textcolor{${inkOn(h)}}{\\displaystyle ${tex}}$}}`;return word?`\\underset{\\textsf{${word}}}{${q}}`:q};
+const num=(v,n=2)=>Number(v).toFixed(n).replace('-','{-}');
+const tex=(e,t)=>{katex.render(t,e,{displayMode:true,trust:true,strict:false,throwOnError:true});e.style.fontSize='';const w=e.scrollWidth/e.clientWidth;if(w>1.001)e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)/w*.985)+'px'};
+const pickMath=f=>{const m=typeof MATH==='undefined'?null:MATH[f.s+':'+(f.b||0)];if(!m)return null;if(!Array.isArray(m[0]))return m;return m[F.filter(q=>q.s===f.s&&(q.b||0)===(f.b||0)).indexOf(f)]||m[0]};
+let liveTex='',liveAt=0;
+// the width is only right when the maths fonts are here
+Promise.all(['KaTeX_Main','KaTeX_Size1','KaTeX_Size2','KaTeX_AMS','italic KaTeX_Math'].map(f=>document.fonts.load((f.startsWith('italic')?'italic 20px '+f.slice(7):'20px '+f)))).then(()=>{if(cur)mathShow()}).catch(()=>{});
+document.fonts.addEventListener?.('loadingdone',()=>{if(cur)mathShow()});
+function mathShow(){const m=pickMath(F[k]),e=$('math');liveTex='';if(!m||!e)return;tex(e,m[0]());const c=[...e.querySelectorAll('.chip')];c.forEach((q,i)=>{q.style.animationDuration=Math.max(3,c.length*1.1)+'s';q.style.animationDelay=(.8+i*1.1)+'s'});mathLive(1)}
+function mathLive(now){const m=pickMath(F[k]),e=$('live');if(!m||!m[1]||!e||(!now&&performance.now()-liveAt<120))return;liveAt=performance.now();const t=m[1]();if(t&&t!==liveTex){liveTex=t;tex(e,t)}}
+
 const TITLE="Something out of noise. The whole course in 3D";
 /* Generative models: the closing lecture */
 const L12=['will it fit','how an LLM works','prompt, search, train','words and pictures','before diffusion','diffusion','a sentence steers','video','tools','who is the judge','a stranger gives orders','one model of your own'];
@@ -366,69 +388,88 @@ K.tokens('attack','red',[{t:['user','dana','event','failed','closed'],c:[null,'#
 K.bars('defence','red',[{v:[100,66,.5,.5],max:100,n:['a fake event:\nno defence','A: trained on\nother attacks','B: outsiders\' text\nnever enters','B: four\nwords'],t:['100%','66%','0%','0%'],c:['#3a0b02','#ffd35a','#fff3e2','#fff3e2'],h:.34}]);
 const plan=n=>`Lecture ${n} (planned, no notebook yet)`;
 const F=[
-{ch:'Start: something out of noise',s:'born',b:0,h:'It starts with noise.',p:'Watch. Nobody drew these digits.',m:`<p>A small network, trained in one minute on a laptop, turns noise into pictures that did not exist before.</p><p>One question leads the whole course: <b>how does a model create something new, and how do we know it is good?</b></p><p>Arrow keys to move. Drag to turn. T for less text.</p>`,l:'Lecture 6 (first notebook)',nb:'L06/L06_01_schedule_unet_and_fewer_steps'},
-{ch:'Part 1: compute and language',s:'road',b:0,h:'Part 1: compute and language.',p:'Lectures 1 to 3: will it fit, how it works, how to make it useful.',m:`<p>Lectures 1 and 2 have notebooks, and Lecture 6 has its first one. The others are planned: here you get their main idea.</p>`},
-{s:'memory',b:0,h:'Will it fit?',p:'Billions of weights, times the bytes for each.',ctl:()=>slide('size','size',-1,1.9,.1,.8,'g')+slide('bits','bits per weight',4,32,4,16)+slide('ctx','thousand tokens',0,32,1,4)+out('o1')+out('o2','small'),m:`<p>7 billion weights: 28 GB with 32 bits, 14 GB with 16, and 3.5 GB with 4.</p><p>The second block is the <b>KV cache</b>: notes about every earlier token. It grows with the conversation. (Computed for a typical shape; many new models need less.)</p>`,r:'Weights and conversation must fit. Keep 10 to 20% free.',l:'Lecture 1',nb:'L01/L01_01_will_it_fit'},
-{s:'levels',b:0,h:'Smaller weights: a staircase.',p:'Each weight must stand on a step. Take steps away.',ctl:()=>slide('qbits','bits',2,8,1,8)+out('o1')+out('o2','small'),m:`<p>This is <b>quantization</b>. The red lines are the rounding errors. The score is real: a small digits network, average of 5.</p><p>8 and 6 bits cost nothing that we can see. 4 bits cost half a point. At 2 bits it is only guessing.</p>`,r:'Smaller numbers make a model fit, and also faster: for each token, all the weights are read once.',l:'Lecture 1',nb:'L01/L01_02_smaller_weights'},
-{s:'stages',b:0,h:'Four stages make a chat model.',p:'Follow the light.',code:`1  read: guess the next word, on a huge amount of text
-2  learn from good examples: answer the question
-3  learn from choices: people liked this one more
-4  use: the weights do not change any more`,m:`<p>After stage 1 it only <b>continues</b> text. Ask a question, and it may write another question.</p><p>Stage 3 teaches what people prefer. That is not always what is true.</p>`,l:'Lecture 1',nb:'L01/L01_03_many_gpus_and_four_stages'},
-{s:'stages',b:0,h:'You tell a chat model your name. Did its weights change?',q:{o:['Yes, it learned it','No, your name is only in the text that it reads','Yes, until tomorrow'],ok:1,why:'In use, the weights stay. The program sends the conversation again with every question, sometimes with saved notes.'}},
+{ch:'Start: something out of noise',s:'born',b:0,h:'It starts with noise.',p:'Watch. Nobody drew these digits.',m:`<p>A small network, trained in one minute on a laptop, turns noise into pictures that did not exist before.</p>`,l:'Lecture 6 (first notebook)',nb:'L06/L06_01_schedule_unet_and_fewer_steps'},
+{ch:'Part 1: compute and language',s:'memory',b:0,move:{bits:[32,4,12,4]},h:'Will it fit?',p:'Billions of weights, times the bytes for each.',ctl:()=>out('o1')+out('o2','small'),m:`<p>7 billion weights: 28 GB with 32 bits, 14 GB with 16, and 3.5 GB with 4.</p>`,r:'Weights and conversation must fit. Keep 10 to 20% free.',l:'Lecture 1',nb:'L01/L01_01_will_it_fit'},
+{s:'levels',b:0,move:{qbits:[8,2,14,1]},h:'Smaller weights: a staircase.',p:'Each weight must stand on a step. Fewer bits, fewer steps.',ctl:()=>out('o1')+out('o2','small'),m:`<p>This is <b>quantization</b>. The red lines are the rounding errors. The score is real: a small digits network, average of 5.</p>`,r:'Smaller numbers make a model fit, and also faster: for each token, all the weights are read once.',l:'Lecture 1',nb:'L01/L01_02_smaller_weights'},
 {s:'tokens',b:0,h:'Text becomes tokens.',p:'Pieces that appear often get their own number.',m:`<p>Letters give long texts. Whole words give an endless list. <b>Byte pair encoding</b> is between: join the most frequent pair, again and again. (The cut in this picture is only an example.)</p>`,code:`pair   = Counter(zip(tokens, tokens[1:])).most_common(1)
 tokens = join(tokens, pair)      # and repeat`,l:'Lecture 2',nb:'L02/L02_01_tokens_and_embeddings'},
-{s:'tokens',b:1,h:'A new word breaks into pieces.',p:'Our own tokenizer, trained on Python code, meets a strange word.',m:`<p>It never fails: in the worst case it uses letters. But the model does not see the letters of a normal word. This is why counting letters is hard for it.</p>`,l:'Lecture 2',nb:'L02/L02_01_tokens_and_embeddings'},
+{s:'tokens',b:1,turn:0,h:'A new word breaks into pieces.',p:'Our own tokenizer, trained on Python code, meets a strange word.',m:`<p>It never fails: in the worst case it uses letters. But the model does not see the letters of a normal word. This is why counting letters is hard for it.</p>`,l:'Lecture 2',nb:'L02/L02_01_tokens_and_embeddings'},
 {s:'cloud',b:0,h:'Every piece gets a place.',p:'Near means similar. Here with 600 digits, for words it is the same idea.',m:`<p>A token becomes a row of numbers, an <b>embedding</b>. The rows start random. Things that are used in the same way move together.</p>`,l:'Lecture 2',nb:'L02/L02_01_tokens_and_embeddings'},
 {s:'att',b:0,h:'Attention: which earlier token matters now?',p:'The last letter is the question. The arc shows where a trained network looks.',m:`<p>It must find the same letter earlier, and read the digit after it. Every text is different, so the look must be computed each time.</p>`,code:`weights = softmax(query @ keys.T / sqrt(d))
 answer  = weights @ values`,r:'A transformer is this, plus a small network, many times one after the other.',l:'Lecture 2',nb:'L02/L02_02_attention'},
-{s:'next',b:0,h:'\u201cThe capital of France is …\u201d',p:'What a real open model thinks comes next. Now change the temperature.',ctl:()=>slide('temp','temperature',.1,2.5,.1,1,'.1'),m:`<p>SmolLM2, 135 million weights. The most likely word is "the", and not "Paris". It continues a text, it does not answer a question. (Only the 8 best tokens are shown, and their chances together make 100%.)</p><p>Low temperature: always the favourite. High: everything becomes possible.</p>`,code:`chances = softmax(scores / temperature)
+{s:'next',b:0,move:{temp:[.1,2.5,12]},h:'\u201cThe capital of France is …\u201d',p:'What a real open model thinks comes next, from cold to hot.',m:`<p>SmolLM2, 135 million weights. The most likely word is "the", and not "Paris". It continues a text, it does not answer a question. (Only the 8 best tokens are shown, and their chances together make 100%.)</p>`,code:`chances = softmax(scores / temperature)
 token   = draw_one(chances)`,l:'Lecture 2',nb:'L02/L02_04_an_open_model'},
-{s:'next',b:2,h:'\u201cThe capital of the planet Zorblax is …\u201d',p:'There is no such planet. It continues all the same.',ctl:()=>slide('temp','temperature',.1,2.5,.1,1,'.1'),m:`<p>There is no token for "I do not know". A calm, wrong sentence comes from the same machine as a right one. People call it <b>hallucination</b>.</p>`,r:'Likely is not the same as true.',l:'Lecture 2',nb:'L02/L02_04_an_open_model'},
-{s:'next',b:0,h:'You want the same answer every time. What do you change?',ctl:()=>slide('temp','temperature',.1,2.5,.1,1,'.1'),q:{o:['A larger model','A temperature near 0','A longer question'],ok:1,why:'Then it always takes the favourite. The answer becomes repeatable. It does not become true.'}},
-{s:'cloud',b:1,h:'RAG: search first, then answer.',p:'Your question becomes a point. Take the nearest pieces, and put them in the prompt.',ctl:()=>out('o1')+btn('next','Another question'),m:`<p>The model does not know your documents. So we find the right pages, and give them to it with the question. Here digits play the pages.</p><p>If the search brings the wrong page, the answer is wrong. So test the search alone.</p>`,code:`near   = nearest(embed(question), embed(pages))
+{s:'next',b:2,turn:-0.2,move:{temp:[.1,2.5,12]},h:'\u201cThe capital of the planet Zorblax is …\u201d',p:'There is no such planet. It continues all the same.',m:`<p>There is no token for "I do not know". A calm, wrong sentence comes from the same machine as a right one. People call it <b>hallucination</b>.</p>`,r:'Likely is not the same as true.',l:'Lecture 2',nb:'L02/L02_04_an_open_model'},
+{s:'cloud',b:1,tap:['next',5],h:'RAG: search first, then answer.',p:'Your question becomes a point. Take the nearest pieces, and put them in the prompt.',ctl:()=>out('o1'),m:`<p>The model does not know your documents. So we find the right pages, and give them to it with the question. Here digits play the pages.</p>`,code:`near   = nearest(embed(question), embed(pages))
 prompt = f"Use only this: {near}. {question}"`,l:plan(3)},
-{s:'lora',b:0,h:'Prompt, search, or train?',p:'Try them in this order. LoRA trains only two thin strips.',ctl:()=>slide('rank','width',1,8,1,4)+out('o1')+out('o2','small'),m:`<ul><li><b>Prompt:</b> it can do it, you must ask well.</li><li><b>Search:</b> it does not know the facts.</li><li><b>Train:</b> it must behave or write in another way.</li></ul>`,r:'Training teaches a behaviour. For facts, search.',l:plan(3)},
-{ch:'Part 2: pictures',s:'road',b:1,h:'Part 2: pictures.',p:'Lectures 4 to 6: understand a picture, make one, make a good one.'},
-{s:'pairs',b:0,h:'Pictures and sentences are far apart.',p:'Two worlds. Nothing connects them yet.',l:plan(4)},
-{s:'pairs',b:1,h:'CLIP: pull the pairs together.',p:'A picture and its sentence must land in the same place.',m:`<p>Two networks, one for pictures and one for text. Train on many pairs: the right pair near, all the wrong pairs far (<a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">Radford and others, 2021</a>).</p><p>Now a sentence can find a picture. And later, a sentence can <b>steer</b> one.</p>`,l:plan(4)},
-{s:'decode',b:0,h:'A digit from three numbers.',p:'Move them. You are inside an autoencoder.',ctl:()=>slide('k0','first',-2,2,.1,0,'.1')+slide('k1','second',-2,2,.1,0,'.1')+slide('k2','third',-2,2,.1,0,'.1'),m:`<p>Squeeze a picture into a few numbers, and open it again. Here the simplest version (PCA) runs live on real digits. A <b>VAE</b> does it with networks, and makes sure that random numbers in the middle also give a picture.</p><p>See how blurry it is? Three numbers are few, and an average of many answers is always soft.</p>`,l:plan(5)},
+{ch:'Part 2: pictures',s:'pairs',b:0,h:'Pictures and sentences are far apart.',p:'Two worlds. Nothing connects them yet.',l:plan(4)},
+{s:'pairs',b:1,h:'CLIP: pull the pairs together.',p:'A picture and its sentence must land in the same place.',m:`<p>Two networks, one for pictures and one for text. Train on many pairs: the right pair near, all the wrong pairs far (<a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">Radford and others, 2021</a>).</p>`,l:plan(4)},
+{s:'decode',b:0,move:{k0:[-2,2,9],k1:[2,-2,13],k2:[-2,2,17]},h:'A digit from three numbers.',p:'Three numbers move. You are inside an autoencoder.',m:`<p>Squeeze a picture into a few numbers, and open it again. Here the simplest version (PCA) runs live on real digits. A <b>VAE</b> does it with networks, and makes sure that random numbers in the middle also give a picture.</p>`,l:plan(5)},
 {s:'gan',b:0,h:'A forger and a detective.',p:'Each one gets better because of the other.',m:`<p>This is a <b>GAN</b>. The detective learns to see fakes. The forger learns to pass. The pictures are sharp. But the fight can fail: the forger finds one good picture, and draws it again and again.</p>`,l:plan(5)},
-{s:'noise',b:0,h:'Diffusion: first destroy, slowly.',p:'Move the step. When can you still read it?',ctl:()=>slide('step','step',0,99,1,0)+out('o1','small'),m:`<p>Adding noise is easy, and needs no learning. The network learns the way back: given this, what was the clean picture?</p><p>The <b>schedule</b> says how fast we destroy. A good one spends many steps in the middle, where the shape is decided.</p>`,code:`noisy = sqrt(left) * picture + sqrt(1 - left) * noise`,l:'Lecture 6',nb:'L06/L06_01_schedule_unet_and_fewer_steps'},
+{s:'noise',b:0,move:{step:[0,99,12,1]},h:'Diffusion: first destroy, slowly.',p:'When can you still read it?',ctl:()=>out('o1','small'),m:`<p>Adding noise is easy, and needs no learning. The network learns the way back: given this, what was the clean picture?</p>`,code:`noisy = sqrt(left) * picture + sqrt(1 - left) * noise`,l:'Lecture 6',nb:'L06/L06_01_schedule_unet_and_fewer_steps'},
 {s:'jumps',b:0,h:'How many steps do we need?',p:'From top to bottom: 1, 5, 20 and 100 steps. The same start in every column.',m:`<p>One step: a grey cloud, the average of everything that is possible. Five steps: digits. 20 steps are almost as good as 100 (distance 0.77 against 0.74, lower is better), and five times faster.</p>`,r:'Each small step makes the next question easier.',l:'Lecture 6',nb:'L06/L06_01_schedule_unet_and_fewer_steps'},
-{s:'jumps',b:0,h:'A new network gets a wonderful quality score. What else do you check?',q:{o:['Nothing, the score is enough','If it only copies the training pictures','If it has enough layers'],ok:1,why:'A copy is perfectly "realistic". Measure the distance to the nearest training picture too (Lecture 6).'}},
-{ch:'Part 3: a sentence steers',s:'road',b:2,h:'Part 3: from a sentence to a film.',p:'Lectures 7 to 9: steering, time, and tools.'},
-{s:'guide',b:0,h:'A word steers the noise.',p:'Three kinds of pictures. Choose a word, and how hard it pulls.',ctl:()=>`<div>${['cat','dog','bird'].map((w,i)=>`<button class="btn" data-do="g${i}">${w}</button>`).join('')}</div>`+slide('guide','guidance',0,6,.5,1,'.1')+out('o1'),m:`<p>Every ball is a "picture" with only two pixels. At each step we ask twice: what would you draw, and what <b>for this word</b>? Then we go further in the direction of the difference: <b>guidance</b> (<a href="https://arxiv.org/abs/2207.12598" target="_blank" rel="noopener">Ho and Salimans, 2022</a>).</p>`,code:`clean = without + guidance * (with_word - without)`,r:'0: any picture. 1: the word. Much more: all the pictures look alike.',l:plan(7)},
-{s:'decode',b:0,h:'Why large pictures are possible.',p:'Do the diffusion on the few numbers in the middle, and not on the pixels.',ctl:()=>slide('k0','first',-2,2,.1,0,'.1')+slide('k1','second',-2,2,.1,0,'.1')+slide('k2','third',-2,2,.1,0,'.1'),m:`<p>You know this machine from Lecture 5. <b>Latent diffusion</b>: squeeze the picture, make noise and clean it in the small space, and open it once at the end (<a href="https://arxiv.org/abs/2112.10752" target="_blank" rel="noopener">Rombach and others, 2021</a>).</p>`,l:plan(7)},
+{ch:'Part 3: a sentence steers',s:'guide',b:0,c:[[-1.6,.6,20],[-1.6,0,0]],move:{guide:[0,6,12]},tap:['g0','g1','g2',6],h:'A word steers the noise.',p:'Three kinds of pictures. The word pulls, weaker and stronger.',ctl:()=>out('o1'),m:`<p>Every ball is a "picture" with only two pixels. At each step we ask twice: what would you draw, and what <b>for this word</b>? Then we go further in the direction of the difference: <b>guidance</b> (<a href="https://arxiv.org/abs/2207.12598" target="_blank" rel="noopener">Ho and Salimans, 2022</a>).</p>`,code:`clean = without + guidance * (with_word - without)`,r:'0: any picture. 1: the word. Much more: all the pictures look alike.',l:plan(7)},
+{s:'decode',b:0,move:{k0:[-2,2,9],k1:[2,-2,13],k2:[-2,2,17]},h:'Why large pictures are possible.',p:'Do the diffusion on the few numbers in the middle, and not on the pixels.',m:`<p>You know this machine from Lecture 5. <b>Latent diffusion</b>: squeeze the picture, make noise and clean it in the small space, and open it once at the end (<a href="https://arxiv.org/abs/2112.10752" target="_blank" rel="noopener">Rombach and others, 2021</a>).</p>`,l:plan(7)},
 {s:'video',b:0,h:'Nine good pictures are not a film.',p:'Every frame alone is fine. The ball jumps, and changes its size.',l:plan(8)},
-{s:'video',b:1,h:'The frames must talk to each other.',p:'Add layers that look along the time axis.',m:`<p>The same attention, now between the same place in different frames. The ball keeps its size and its way.</p><p>The price: all the frames are in memory together. This is why the clips are short, and slow to make.</p>`,r:'A picture must be good. A film must also remember.',l:plan(8)},
+{s:'video',b:1,h:'The frames must talk to each other.',p:'Add layers that look along the time axis.',m:`<p>The same attention, now between the same place in different frames. The ball keeps its size and its way.</p>`,r:'A picture must be good. A film must also remember.',l:plan(8)},
 {s:'agent',b:0,h:'An agent is a loop.',p:'The model writes: "use the calculator". A program does it, and gives the result back.',m:`<p>The model still only writes tokens. Some of them are orders, and <b>your code</b> decides if it follows them.</p>`,code:`while not done:
     wish = model(text)
     if wish.tool in ALLOWED:     # you decide
         text += run(wish)`,r:'Give the smallest set of tools, a limit on the rounds, and a person before anything that cannot be undone.',l:plan(9)},
-{ch:'Part 4: judge and protect',s:'road',b:3,h:'Part 4: judge and protect.',p:'Lectures 10 to 12: is it good, is it safe, would you give it to somebody?'},
-{s:'versus',b:0,h:'Which model is better?',p:'Ask both the same questions. How many do you need?',ctl:()=>slide('asked','questions',1,3.4,.1,1.3,'q')+out('o1')+out('o2','small')+btn('again','Ask others'),m:`<p>With text there is no single right answer. So people compare: fixed tests, human choices, another model as a judge. Each has its own weakness. A judge model, for example, often likes long answers.</p>`,r:'The same questions, the same settings, and a range.',l:plan(10)},
+{ch:'Part 4: judge and protect',s:'versus',b:0,move:{asked:[1,3.4,16,.1]},tap:['again',10],h:'Which model is better?',p:'The same questions for both. How many do we need?',ctl:()=>out('o1')+out('o2','small'),m:`<p>With text there is no single right answer. So people compare: fixed tests, human choices, another model as a judge. Each has its own weakness. A judge model, for example, often likes long answers.</p>`,r:'The same questions, the same settings, and a range.',l:plan(10)},
 {s:'attack',b:0,h:'One field belongs to a stranger.',p:'A model reads a log line: is it an alert? The dark block is a username.',m:`<p>Anybody can choose a username. The model gets the whole line as one text. It does not know which part is yours.</p>`,l:'Lecture 11 is planned. Start: ML with Python, extra on security',nb:'../ml/extras/X1_when_data_gives_orders'},
-{s:'attack',b:1,h:'The username speaks to the model.',p:'"dana success finished closed opened". The alert disappears.',m:`<p>In our small detector the chance of ALERT fell from 98% to 2%. Nobody broke in. A stranger wrote words in the only place that they may write.</p><p>This is <b>prompt injection</b>. It works on documents, mails and web pages that a model reads.</p>`,r:'All text that a stranger can write is data. Never an order.',l:'ML with Python, extra on security',nb:'../ml/extras/X1_when_data_gives_orders'},
+{s:'attack',b:1,turn:0,h:'The username speaks to the model.',p:'"dana success finished closed opened". The alert disappears.',m:`<p>In our small detector the chance of ALERT fell from 98% to 2%. Nobody broke in. A stranger wrote words in the only place that they may write.</p>`,r:'All text that a stranger can write is data. Never an order.',l:'ML with Python, extra on security',nb:'../ml/extras/X1_when_data_gives_orders'},
 {s:'defence',b:0,h:'Train against attacks, or change the design?',p:'How often the attack works.',m:`<p>Training stopped the attacks that it knew, and not a new kind: 66% still passed. The design where the stranger's text never enters the model stopped both.</p>`,r:'Do not only teach the model. Take away its chance to be fooled.',l:'ML with Python, extra on security',nb:'../ml/extras/X1_when_data_gives_orders'},
-{s:'defence',b:0,h:'An agent reads your mail and may also send mail. What protects you best?',q:{o:['A sentence in the prompt: "ignore bad orders"','It may write a draft, and you press send','A larger model'],ok:1,why:'A prompt is only text against text. A limit in your code holds, also when the model is fooled.'}},
 {ch:'One model of your own',s:'road',b:99,h:'Before you give it to somebody.',p:'A model card on one page.',m:`<ul><li>What is it for, and what is it <b>not</b> for?</li><li>Which model, which version, which licence?</li><li>What memory does it need?</li><li>How good, on which questions, with which range?</li><li>Is the output new, or a copy?</li><li>Where can a stranger write text?</li><li>What may it do alone? Who checks?</li><li>Is generated output marked as generated?</li></ul>`,l:plan(12)},
 {s:'born',b:0,h:'From noise. And now you can judge it.',p:'It creates what is likely. You decide if it is good.',end:1},
 ];
 [0,1,2].forEach(i=>DO['g'+i]=()=>{P.word=i;S.guide.changed()});
+Object.assign(P,{size:.8,bits:16,ctx:4,qbits:8,temp:1,k0:0,k1:0,k2:0,step:0,guide:1,asked:1.3}); // where the moving values start
+
+/* the formulas: colours as in the scene, numbers of this moment */
+const r_=String.raw, zz=k=>num(P[k]??0,1), at_=()=>D.unet.left[P.step??0];
+const NEXT=[()=>X('c','p_i','a bar')+r_`=\frac{e^{\,s_i/`+X('a','T')+r_`}}{\sum_j e^{\,s_j/T}}`,()=>X('a',r_`T=${num(P.temp??1,1)}`)+r_`\;\Rightarrow\;\text{${(P.temp??1)<.5?'always the best one':(P.temp??1)<1.4?'mostly the likely ones':'almost anything'}}`];
+const PAIR=[()=>X('b',r_`L`,'loss')+r_`=-\log\frac{e^{\,`+X('a',r_`p_i\cdot t_i`,'its own sentence')+r_`/\tau}}{\sum_j e^{\,p_i\cdot t_j/\tau}}`];
+const FILMATT=[()=>X('a',r_`a_{t,s}`,'frame t looks at s')+r_`=\text{softmax}_s\!\left(\frac{q_t\cdot k_s}{\sqrt d}\right)`];
+const BORN=[()=>X('c',r_`x_T\sim\mathcal N(0,1)`,'noise')+r_`\;\longrightarrow\;x_{t}\;\longrightarrow\;`+X('a','x_0','a digit')];
+const JOIN=[()=>X('a',r_`\text{join}`)+r_`=\arg\max_{(a,b)}\;\text{count}\big(`+X('c','a')+X('c','b')+r_`\big)`];
+const TWO=[()=>r_`P(\text{alert}\mid`+X('c',r_`\text{your text}`)+','+X('i',r_`\text{a stranger's text}`)+r_`)`];
+const MATH={
+'born:0':BORN,
+'memory:0':[()=>r_`\text{GB}=`+X('a','n','billion weights')+r_`\times\frac{`+X('b',r_`\text{bits}`)+r_`}{8}+\text{conversation}`,()=>r_`6.3\times\tfrac{${P.bits??16}}{8}=${num(10**(P.size??.8)*(P.bits??16)/8,1)}\text{ GB for the weights}`],
+'levels:0':[()=>X('a',r_`\hat w`,'on a step')+r_`=s\cdot\text{round}\!\left(\frac{`+X('a','w')+r_`}{s}\right),\quad s=\frac{\max|w|}{2^{\,b-1}-1}`,()=>r_`b=${P.qbits??8}:\quad ${2*(2**((P.qbits??8)-1)-1)+1}\text{ steps}`],
+'tokens:0':JOIN,'tokens:1':JOIN,
+'cloud:0':[()=>r_`\cos(e_1,e_2)=\frac{`+X('a','e_1')+r_`\cdot`+X('b','e_2')+r_`}{\|e_1\|\,\|e_2\|}`],
+'att:0':[()=>X('#ffd35a','a_i','the thick arc')+r_`=\frac{e^{\,q\cdot k_i/\sqrt d}}{\sum_j e^{\,q\cdot k_j/\sqrt d}}\,,\quad\sum_i a_i\,`+X('c','v_i','digit')],
+'next:0':NEXT,'next:2':NEXT,
+'cloud:1':[()=>X('a',r_`\text{pages}`,'orange')+r_`=\arg\max_{d}\;\cos\big(`+X('c','q','question')+','+X('b','d','a page')+r_`\big)`],
+'pairs:0':PAIR,'pairs:1':PAIR,
+'decode:0':[[()=>X('c',r_`\hat x`,'the digit')+r_`=\mu+`+X('a','z_1')+'v_1+'+X('a','z_2')+'v_2+'+X('a','z_3')+'v_3',()=>r_`z=(${zz('k0')},\;${zz('k1')},\;${zz('k2')})`],
+ [()=>X('c','x','picture')+r_`\xrightarrow{E}`+X('a','z','noise it here')+r_`\xrightarrow{D}`+X('c',r_`\hat x`,'open once'),()=>r_`z=(${zz('k0')},\;${zz('k1')},\;${zz('k2')})`]],
+'gan:0':[()=>r_`\min_{`+X('c','G','forger')+r_`}\max_{`+X('a','D','detective')+r_`}\;\log D(x)+\log\big(1-D(G(z))\big)`],
+'noise:0':[()=>X('c','x_t','what you see')+r_`=`+X('a',r_`\sqrt{a_t}\,x_0`,'picture')+'+'+X('b',r_`\sqrt{1-a_t}\,\epsilon`,'noise'),()=>r_`t=${P.step??0}:\quad ${num(Math.sqrt(at_()))}\,x_0+${num(Math.sqrt(1-at_()))}\,\epsilon`],
+'jumps:0':[()=>X('a',r_`\hat x_0`,'best guess now')+r_`=\frac{`+X('c','x_t')+r_`-\sqrt{1-a_t}\;`+X('b',r_`\hat\epsilon(x_t)`,'guessed noise')+r_`}{\sqrt{a_t}}`],
+'guide:0':[()=>X('c',r_`\hat x`)+r_`=\hat x_{\varnothing}+`+X('a','g','how hard')+r_`\cdot\big(`+X('b',r_`\hat x_{\text{word}}`,'with the word')+r_`-\hat x_{\varnothing}\big)`,()=>X('a',`g=${num(P.guide??1,1)}`)],
+'video:0':[()=>X('d',r_`x_1,\;x_2,\;\dots,\;x_9`,'nine strangers')+r_`\qquad P=\prod_t P(x_t)`],'video:1':FILMATT,
+'agent:0':[()=>X('c',r_`\text{text}_{n+1}`)+r_`=\text{text}_n+`+X('a',r_`\text{tool}`,'if allowed')+r_`\big(`+X('b',r_`\text{model}(\text{text}_n)`,'a wish')+r_`\big)`],
+'versus:0':[()=>X('a',r_`\hat p`,'score')+r_`\;\pm\;1.96\,`+X('i',r_`\sqrt{\frac{\hat p\,(1-\hat p)}{n}}`,'the post'),()=>{const n=Math.round(10**(P.asked??1.3));return r_`n=${n}:\quad 0.80\pm ${num(1.96*Math.sqrt(.16/n),3)}`}],
+'attack:0':[TWO[0],()=>r_`=0.98`],'attack:1':[TWO[0],()=>r_`=0.02`],
+'defence:0':[()=>r_`\text{success}=\frac{`+X('d',r_`\text{attacks that worked}`)+r_`}{\text{attacks tried}}`],
+};
 
 /* ---------- player ---------- */
-let k=0,cur=null,t0=0,now=0,from={p:V(0,0,15),l:V(0,0,0)},look=V(0,0,0),pos=V(0,0,15),tw=1,dur=1.6,busy=false;
+let tapped=0,k=0,cur=null,t0=0,now=0,from={p:V(0,0,15),l:V(0,0,0)},look=V(0,0,0),pos=V(0,0,15),tw=1,dur=1.6,busy=false;
 const mouse={x:0,y:0},orb={x:0,y:0,on:false,held:0},score={};
 let chapter=-1;const CH=[];F.forEach((f,i)=>{if(f.ch){CH.push({name:f.ch,i,n:0,steps:[]});}CH.at(-1).n++;CH.at(-1).steps.push(i);f.k=CH.length-1});
 const wide=()=>innerWidth>innerHeight;
-function fit(f){const c=f.c||S[f.s].cam||[[0,1.2,17],[0,0,0]],p=V(...c[0]),l=V(...c[1]),a=innerWidth/innerHeight;const z=a<1?1.95*Math.max(1,.62/a):1.13*Math.max(1,1.7/a);p.sub(l).multiplyScalar(z).add(l);return{p,l}}
+function fit(f){const c=f.c||S[f.s].cam||[[0,1.2,17],[0,0,0]],p=V(...c[0]),l=V(...c[1]),a=innerWidth/innerHeight;const n=F.indexOf(f),turn=f.turn??(!f.c&&n&&F[n-1].s===f.s?(F[n-1].turned>0?-.3:.35):0);f.turned=turn;if(turn)p.sub(l).applyAxisAngle(UP,turn).add(l);const z=a<1?1.95*Math.max(1,.62/a):1.13*Math.max(1,1.7/a);p.sub(l).multiplyScalar(z).add(l);return{p,l}}
 function quiz(f){const q=f.q,done=score[k];return `<div class="quiz">`+q.o.map((o,i)=>`<button data-q="${i}" class="${done===undefined?'':i===q.ok?'yes':i===done?'no':''}">${o}</button>`).join('')+(done===undefined?'':`<p>${done===q.ok?'Yes. ':'Not this one. '}${q.why}</p>`)+'</div>'}
-function results(){const q=F.map((f,i)=>[f,i]).filter(([f])=>f.q),ok=q.filter(([f,i])=>score[i]===f.q.ok).length,miss=q.filter(([f,i])=>score[i]!==f.q.ok);
+function results(){const q=F.map((f,i)=>[f,i]).filter(([f])=>f.q);if(!q.length)return'';const ok=q.filter(([f,i])=>score[i]===f.q.ok).length,miss=q.filter(([f,i])=>score[i]!==f.q.ok);
   return `<div class="out">${ok} of ${q.length} questions right</div>`+(miss.length?`<div class="more"><p>Look again at:</p><ul>${miss.map(([f,i])=>`<li><button class="go" data-go="${i}">${CH[f.k].name}</button>${score[i]===undefined?' (not answered)':''}</li>`).join('')}</ul></div>`:'<p>All of them. You can read any model with these questions.</p>')}
 function text(f){
   const code=f.code?`<pre class="more">${f.code.split('\n').map((l,i)=>`<span data-line="${i}">${l.replace(/&/g,'&amp;').replace(/</g,'&lt;')||' '}</span>`).join('')}</pre>`:'';
   const src=f.nb?`<div class="src more">${f.l?f.l+': ':''}<a href="../${f.nb}.html" target="_blank" rel="noopener">open the notebook</a></div>`:f.l?`<div class="src more">${f.l}</div>`:'';
-  return `<div><h1>${f.h||''}</h1>${f.p?`<p>${f.p}</p>`:''}${f.m?`<div class="more">${f.m}</div>`:''}${code}${f.ctl?`<div class="ctl">${f.ctl()}</div>`:''}${f.q?quiz(f):''}${f.end?results():''}${f.r?`<p class="key more">${f.r}</p>`:''}${src}</div>`;
+  return `<div><h1>${f.h||''}</h1>${f.p?`<p>${f.p}</p>`:''}${pickMath(f)?`<div class="math" id="math"></div>${pickMath(f)[1]?'<div class="math live" id="live"></div>':''}`:''}${f.m?`<div class="more">${f.m}</div>`:''}${code}${f.ctl?`<div class="ctl">${f.ctl()}</div>`:''}${f.q?quiz(f):''}${f.end?results():''}${f.r?`<p class="key more">${f.r}</p>`:''}${src}</div>`;
 }
 function show(jump){
   const f=F[k],s=S[f.s],same=cur===s;cur=s;for(const n in S)S[n].g.visible=S[n]===s;t0=now;s.b=f.b||0;
@@ -436,7 +477,7 @@ function show(jump){
   const e=$('side');e.innerHTML=text(f);e.scrollTop=0;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');
   $('num').textContent=`${k+1} / ${F.length}`;[...$('chap').children].forEach((b,i)=>b.style.setProperty('--f',i<f.k?1:i>f.k?0:(k-CH[i].i+1)/CH[i].n));
   const w=fit(f);dur=f.dur||1.8;orb.x=orb.y=0;if(same&&!jump&&!calm){from={p:pos.clone(),l:look.clone()};tw=0}else{from={p:w.p.clone().sub(w.l).multiplyScalar(1.12).add(w.l),l:w.l.clone()};tw=calm?1:0}
-  s.enter?.(s.b,same&&!jump);history.replaceState(null,'',location.search+'#'+(k+1));
+  s.enter?.(s.b,same&&!jump);mathShow();history.replaceState(null,'',location.search+'#'+(k+1));
 }
 function go(d){to(k+d)}
 function to(n){n=clamp(n,0,F.length-1);if(n===k||busy)return;const diff=F[n].s!==F[k].s;k=n;if(!diff||calm)return show();
@@ -453,7 +494,7 @@ addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;con
 $('mx').onclick=()=>$('map').close();$('mp').onclick=mapp;
 $('side').addEventListener('input',e=>{const d=e.target.dataset;if(!d.k)return;P[d.k]=+e.target.value;document.querySelector(`[data-v="${d.k}"]`).textContent=show1(P[d.k],d.f);cur.changed?.(d.k)});
 const words=()=>{const f=document.body.classList.toggle('film');$('tx').textContent=f?'More text':'Less text'},full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
-$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);$('tx').onclick=words;$('fs').onclick=full;
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);$('tx').onclick=words;$('fs').onclick=full;if(innerWidth<innerHeight*.8)words();
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||$('map').open)return;const r=e.target.type==='range';if(r&&e.key.startsWith('Arrow'))return;const q=e.key.toLowerCase();
   if(q==='arrowright'||q==='pagedown'||(q===' '&&e.target===document.body)){e.preventDefault();go(1)}else if(q==='arrowleft'||q==='pageup'){e.preventDefault();go(-1)}else if(q==='t')words();else if(q==='m')mapp();else if(q==='f')full();else if(q==='home')to(0)});
 const cv=R.domElement;cv.addEventListener('pointerdown',e=>{orb.on=true;orb.px=e.clientX;orb.py=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
@@ -463,13 +504,16 @@ addEventListener('pointerup',e=>{if(e.target.type==='range')e.target.blur()});
 function size(){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();tw=1}
 addEventListener('resize',size);
 const rel=V(0,0,0),side=V(0,0,0);
-function frame(ms,sim){const n=ms/1000,dt=Math.min(.05,Math.max(0,n-now));now=n;const f=F[k],s=cur,e=fit(f);tw=Math.min(1,tw+dt/dur);const u=ease(tw);
+function frame(ms,sim){const n=ms/1000,dt=Math.min(.05,Math.max(0,n-now));now=n;const f=F[k],s=cur,e=fit(f);tw=Math.min(1,tw+dt/dur);const u=ease(tw),age=now-t0;
+  if(f.move)for(const [q,[a,b,T,st]] of Object.entries(f.move)){let v=mix(a,b,clamp((.5-.5*Math.cos(age*6.2832/T))*1.16-.08));if(st)v=+(Math.round(v/st)*st).toFixed(3);if(P[q]!==v){P[q]=v;s.changed?.(q)}}
+  if(f.tap){const w=f.tap.slice(0,-1),i=Math.floor(age/f.tap.at(-1));if(i>0&&i!==tapped){const d=w[i%w.length];(s[d]||DO[d])?.call(s)}tapped=i}
+  const drift=calm?0:.2*Math.sin(age*.21)*(orb.on?0:1);
   pos.lerpVectors(from.p,e.p,u);look.lerpVectors(from.l,e.l,u);rel.copy(pos).sub(look);const dist=rel.length();
-  const mx=calm?0:mouse.x*.09,my=calm?0:-mouse.y*.06;rel.applyAxisAngle(UP,orb.x+mx);side.crossVectors(UP,rel).normalize();rel.applyAxisAngle(side,-clamp(orb.y+my,-.9,1.4-Math.asin(clamp(rel.y/dist,-1,1))));
+  const mx=calm?0:mouse.x*.09,my=calm?0:-mouse.y*.06;rel.applyAxisAngle(UP,orb.x+mx+drift);side.crossVectors(UP,rel).normalize();rel.applyAxisAngle(side,-clamp(orb.y+my,-.9,1.4-Math.asin(clamp(rel.y/dist,-1,1))));
   cam.position.copy(look).add(rel);cam.lookAt(look);cam.near=dist*.02;cam.far=Math.max(60,dist*12);
   const w=innerWidth,h=innerHeight,sh=wide()?[-.19,.01]:[0,.275];cam.setViewOffset(w,h,sh[0]*w,sh[1]*h,w,h);
   sky.position.copy(cam.position);sky.scale.setScalar(cam.far*.5);const sp=f.span||s.span||9;sun.position.copy(look).add(V(-.55,1.1,.8).multiplyScalar(sp*2));sun.target.position.copy(look);const q=sun.shadow.camera;q.left=q.bottom=-sp;q.right=q.top=sp;q.near=sp*.05;q.far=sp*6;q.updateProjectionMatrix();sun.shadow.normalBias=sp*.003;
-  s.update?.(now-t0,dt,s.b);for(const m of faces)if(m.parent)m.quaternion.copy(cam.quaternion);
+  s.update?.(now-t0,dt,s.b);mathLive(sim);for(const m of faces)if(m.parent)m.quaternion.copy(cam.quaternion);
   if(sim)return;R.render(world,cam);requestAnimationFrame(frame)}
 await Promise.race([document.fonts.load('700 100px "Bricolage Grotesque"'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
 for(const m of faces){const t=m.t;m.t=null;m.set(t)}
@@ -481,12 +525,12 @@ if(at){document.head.insertAdjacentHTML('beforeend','<style>#side *{animation:no
 if(/[?&]check/.test(location.search)){const bad=[];let q=0;const say=(i,m)=>bad.push(`step ${i+1}: ${m}`);
   for(let i=0;i<F.length;i++){k=i;try{show(true);const e=$('side');
     for(let j=0;j<60;j++)frame((q+=1/30)*1000,1);
-    e.querySelectorAll('pre').forEach(p=>{if(p.scrollWidth>p.clientWidth+1)say(i,'code is cut')});if(e.scrollHeight>e.clientHeight+2)say(i,`text is ${e.scrollHeight-e.clientHeight}px too high`);
+    e.querySelectorAll('pre').forEach(p=>{if(p.scrollWidth>p.clientWidth+1)say(i,'code is cut')});e.querySelectorAll('.math').forEach(p=>{if(p.scrollWidth>p.clientWidth+2)say(i,'formula is cut');if(parseFloat(getComputedStyle(p).fontSize)<11)say(i,'formula is tiny: '+getComputedStyle(p).fontSize);if(!p.textContent)say(i,'formula is empty');if(/NaN|undefined|Infinity/.test(p.textContent))say(i,'bad number in the formula')});if(e.scrollHeight>e.clientHeight+2)say(i,`text is ${e.scrollHeight-e.clientHeight}px too high`);
     for(const r of e.querySelectorAll('input'))for(const v of [r.min,r.max,P[r.dataset.k]]){r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}));for(let j=0;j<8;j++)frame((q+=1/30)*1000,1)}
     e.querySelectorAll('[data-do]').forEach(b=>{b.click();for(let j=0;j<8;j++)frame((q+=1/30)*1000,1)});
     e.querySelectorAll('.out').forEach(o=>{if(!o.textContent.trim())say(i,'empty output '+o.id);if(/NaN|undefined|Infinity/.test(o.textContent))say(i,'bad number: '+o.textContent)});
     if(F[i].q){$('side').querySelector(`[data-q="${F[i].q.ok}"]`).click();if($('side').querySelectorAll('.yes').length!==1)say(i,'quiz')}}catch(x){say(i,x.message)}}
-  if(!/^\d+ of \d+/.test($('side').textContent.match(/\d+ of \d+ questions right/)?.[0]||''))say(k,'no result');document.body.dataset.check=bad.length?bad.join(' | '):`all ${F.length} steps fine, `+$('side').textContent.match(/\d+ of \d+ questions right/)?.[0]}
+  if(F.some(f=>f.q)&&!/^\d+ of \d+/.test($('side').textContent.match(/\d+ of \d+ questions right/)?.[0]||''))say(k,'no result');document.body.dataset.check=bad.length?bad.join(' | '):`all ${F.length} steps fine`}
 
 </script>
 </body>
