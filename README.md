@@ -13,3 +13,7 @@ Each course ends with one 3D lecture that goes through all of it. ML with Python
 New to Python? Start with the [first Python course](https://drorjac.github.io/python-course/).
 
 This repo is generated. Do not edit it by hand.
+
+## Licence
+
+Text: CC BY-NC 4.0. Code: MIT. Details in [LICENSE.md](LICENSE.md).
