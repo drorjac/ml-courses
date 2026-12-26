@@ -7509,7 +7509,7 @@ a.anchor-link {
   }
 </style>
 <!-- End of mermaid configuration --></head>
-<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light"><div style="padding:12px 16px"><a href="https://colab.research.google.com/github/drorjac/ml-courses/blob/main/ml/L09/L09_03_choose_and_hold_back.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab" style="vertical-align:middle"></a></div>
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c000">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -7913,6 +7913,7 @@ choose inside the pipeline:        R2 = -0.20
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>$R^2$ is 1 for perfect predictions, 0 for "always say the average", and negative when it is worse than that.
 The first line says "useful model" about pure noise. <strong>Everything that learns from data goes inside the pipeline.</strong></p>
+<p>There are more ways to cut the data: for rare classes, for several rows of one person, for time. They are all in <strong>L09-06</strong>.</p>
 <h2 id="%E2%9C%8F%EF%B8%8F-Your-turn">✏️ Your turn<a class="anchor-link" href="#%E2%9C%8F%EF%B8%8F-Your-turn">¶</a></h2><p>Make <code>alphas</code> larger: 1000 and 10000. What does the ridge curve look like, and is it bias or variance?</p>
 </div>
 </div>
