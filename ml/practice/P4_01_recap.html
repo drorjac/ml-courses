@@ -7517,7 +7517,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Part-4-recap:-can-we-trust-the-model?">Part 4 recap: can we trust the model?<a class="anchor-link" href="#Part-4-recap:-can-we-trust-the-model?">¶</a></h1><p><strong>ML with Python</strong>, Lectures 10 to 12. 💻 CPU is enough.</p>
+<h1 id="Part-4-recap:-networks,-GPUs-and-physics">Part 4 recap: networks, GPUs and physics<a class="anchor-link" href="#Part-4-recap:-networks,-GPUs-and-physics">¶</a></h1><p><strong>Statistics and Machine Learning</strong>, Lectures 12 to 15. 💻 CPU is enough.</p>
 <table>
 <thead>
 <tr>
@@ -7527,40 +7527,44 @@ a.anchor-link {
 </thead>
 <tbody>
 <tr>
-<td>permutation importance</td>
-<td>shuffle a column. How much does the score fall?</td>
+<td>neuron</td>
+<td>weighted sum, plus a bias, through a bend (ReLU)</td>
 </tr>
 <tr>
-<td>partial dependence</td>
-<td>change one feature for everybody, average the predictions</td>
+<td>layer</td>
+<td>many neurons at once: one matrix multiplication</td>
 </tr>
 <tr>
-<td>Shapley values</td>
-<td>a fair division of one prediction between the features</td>
+<td>backpropagation</td>
+<td>the slope of the loss for every weight, from the end to the start</td>
 </tr>
 <tr>
-<td>test an explanation</td>
-<td>plant a reason, and see if the method finds it</td>
+<td>training loop</td>
+<td><code>zero_grad</code>, forward, loss, <code>backward</code>, <code>step</code></td>
 </tr>
 <tr>
-<td>robustness</td>
-<td>a curve of the score against the size of the trouble</td>
+<td>epoch, batch</td>
+<td>one pass over all the data; the few examples of one step</td>
 </tr>
 <tr>
-<td>adversarial example</td>
-<td>a small change that all pushes toward a mistake</td>
+<td>early stopping</td>
+<td>keep the weights with the best validation loss</td>
 </tr>
 <tr>
-<td>augmentation</td>
-<td>show the trouble in training</td>
+<td>GPU</td>
+<td>very fast when the same operation runs on many numbers. Small jobs may lose time</td>
 </tr>
 <tr>
-<td>diffusion</td>
-<td>learn to remove noise, then start from noise</td>
+<td>hybrid model</td>
+<td>keep the equation, learn only what is missing</td>
+</tr>
+<tr>
+<td>PINN</td>
+<td>a network with a second loss: does it obey the equation?</td>
 </tr>
 </tbody>
 </table>
-<h2 id="Quick-check-1">Quick check 1<a class="anchor-link" href="#Quick-check-1">¶</a></h2><p>🔮 <strong>Predict first:</strong> the target is <code>a</code>, and <code>b</code> is an exact copy of it. The model uses only <code>b</code>. What is the importance of <code>a</code>?</p>
+<h2 id="Quick-check-1">Quick check 1<a class="anchor-link" href="#Quick-check-1">¶</a></h2><p>🔮 <strong>Predict first:</strong> how many weights and biases are in this network?</p>
 </div>
 </div>
 </div>
@@ -7572,15 +7576,11 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">r2_score</span>
+<div class="highlight hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
 
-<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
-<span class="n">b</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">model</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">b</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"a:"</span><span class="p">,</span> <span class="n">r2_score</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">model</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="o">-</span> <span class="n">r2_score</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">model</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">b</span><span class="p">)))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"b:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">r2_score</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">model</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="o">-</span> <span class="n">r2_score</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">model</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">b</span><span class="p">))),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">net</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">net</span><span class="o">.</span><span class="n">parameters</span><span class="p">()),</span> <span class="s2">"="</span><span class="p">,</span> <span class="mi">64</span> <span class="o">*</span> <span class="mi">10</span> <span class="o">+</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="mi">10</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span>       <span class="c1"># numel: how many numbers</span>
 </pre></div>
 </div>
 </div>
@@ -7593,8 +7593,7 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>a: 0.0
-b: 2.02
+<pre>683 = 650 + 33
 </pre>
 </div>
 </div>
@@ -7607,8 +7606,7 @@ b: 2.02
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The importance is about <strong>this model</strong>. In the world, <code>a</code> is the target itself.</p>
-<h2 id="Quick-check-2">Quick check 2<a class="anchor-link" href="#Quick-check-2">¶</a></h2><p>🔮 <strong>Predict first:</strong> 100 pixels, each weight is +0.1 or -0.1. Every pixel moves by 0.1. How much can the score change, by luck and at worst?</p>
+<h2 id="Quick-check-2">Quick check 2<a class="anchor-link" href="#Quick-check-2">¶</a></h2><p>🔮 <strong>Predict first:</strong> two calls to <code>backward()</code>. What does <code>w.grad</code> show?</p>
 </div>
 </div>
 </div>
@@ -7620,9 +7618,11 @@ b: 2.02
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">w</span> <span class="o">=</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">100</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"by luck: "</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">([</span><span class="n">w</span> <span class="o">@</span> <span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">100</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2000</span><span class="p">)])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"at worst:"</span><span class="p">,</span> <span class="p">(</span><span class="n">w</span> <span class="o">@</span> <span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">w</span><span class="p">)))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">w</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="p">(</span><span class="n">w</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">grad</span><span class="p">)</span>
+<span class="p">(</span><span class="n">w</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">grad</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7635,8 +7635,8 @@ b: 2.02
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>by luck:  0.1
-at worst: 1.0
+<pre>tensor(6.)
+tensor(12.)
 </pre>
 </div>
 </div>
@@ -7649,8 +7649,49 @@ at worst: 1.0
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Ten times more, with the same size of change.</p>
-<p><strong>Classic traps:</strong> explaining a model that does not work, "important" is not "cause", testing robustness only with the trouble you trained on, showing only the best samples.</p>
+<p>The slopes add up. This is why the loop needs <code>zero_grad()</code>.</p>
+<h2 id="Quick-check-3">Quick check 3<a class="anchor-link" href="#Quick-check-3">¶</a></h2><p>🔮 <strong>Predict first:</strong> two layers without a bend between them. Can they learn more than one line?</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c005">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-python"><pre><span></span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">2.0</span><span class="p">]]),</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">3.0</span><span class="p">]])</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mf">1.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">2.0</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">x</span> <span class="o">@</span> <span class="n">a</span> <span class="o">@</span> <span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="s2">"="</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span> <span class="o">@</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span><span class="p">))</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>tensor([ 6., 12.]) = tensor([ 6., 12.])
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c006">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>No: a line of a line is a line.</p>
+<p><strong>Classic traps:</strong> softmax and then <code>CrossEntropyLoss</code> (it already contains one), forgetting <code>zero_grad</code>, validation with dropout on (<code>net.eval()</code>), a scaled time without a scaled slope.</p>
 </div>
 </div>
 </div>

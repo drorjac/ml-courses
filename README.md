@@ -1,16 +1,14 @@
-# Three courses about models
+# Statistics, machine learning and generative AI
 
 **Site: https://drorjac.github.io/ml-courses/**
 
-| Course | Question |
-|---|---|
-| ML with Python | When can we trust a model? |
-| Advanced topics | What can we do when we cannot trust it yet? |
-| Generative models | How does a model create something new, and how do we know it is good? |
+| Order | Course | Question |
+|---|---|---|
+| 1 | [Python, from zero](https://drorjac.github.io/python-course/) (its own site) | How do I tell a computer what to do? |
+| 2 | Statistics and Machine Learning | When can we trust a model? |
+| 3 | Advanced ML and Generative AI | What can we do when we cannot trust it yet, and how does a model create something new? |
 
-Each course ends with one 3D lecture that goes through all of it. ML with Python is complete. The other two are being built.
-
-New to Python? Start with the [first Python course](https://drorjac.github.io/python-course/).
+Course 2 is complete. Course 3 is being built. Each one ends with one 3D lecture that goes through all of it.
 
 This repo is generated. Do not edit it by hand.
 

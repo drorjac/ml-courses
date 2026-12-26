@@ -7517,11 +7517,12 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="L06-04:-Bug-Zoo-%F0%9F%90%9B:-the-same-model-in-another-place">L06-04: Bug Zoo 🐛: the same model in another place<a class="anchor-link" href="#L06-04:-Bug-Zoo-%F0%9F%90%9B:-the-same-model-in-another-place">¶</a></h1><p><strong>ML with Python</strong>, Lecture 6. 💻 CPU is enough.</p>
+<h1 id="L06-04:-Bug-Zoo-%F0%9F%90%9B:-training-that-goes-wrong">L06-04: Bug Zoo 🐛: training that goes wrong<a class="anchor-link" href="#L06-04:-Bug-Zoo-%F0%9F%90%9B:-training-that-goes-wrong">¶</a></h1><p><strong>Statistics and Machine Learning</strong>, Lecture 6. 💻 CPU is enough.</p>
+<p>Training bugs are often silent. The tool that finds them is always the same: <strong>look at the loss</strong>.</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=c001">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c001">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7529,13 +7530,35 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">StandardScaler</span>
+<div class="highlight hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">hours</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>
+<span class="n">grades</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">52</span><span class="p">,</span> <span class="mi">58</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">68</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">88</span><span class="p">])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.03</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">sign</span><span class="o">=-</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">w</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">history</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
+        <span class="n">miss</span> <span class="o">=</span> <span class="n">grades</span> <span class="o">-</span> <span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">hours</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">miss</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)),</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">+</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">rate</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">hours</span> <span class="o">*</span> <span class="n">miss</span><span class="p">))</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">b</span> <span class="o">+</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">rate</span> <span class="o">*</span> <span class="p">(</span><span class="o">-</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">miss</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">history</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"healthy:"</span><span class="p">,</span> <span class="n">train</span><span class="p">())</span>
 </pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>healthy: [4757.7, 1035.6, 501.2, 416.7, 395.8]
+</pre>
 </div>
 </div>
 </div>
@@ -7547,7 +7570,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Bug-1-(crash):-a-category-nobody-saw">Bug 1 (crash): a category nobody saw<a class="anchor-link" href="#Bug-1-(crash):-a-category-nobody-saw">¶</a></h2><p><code>OneHotEncoder</code> turns a word into columns of 0 and 1, one column for each word it knows.</p>
+<h2 id="Bug-1-(crash):-shapes-that-do-not-match">Bug 1 (crash): shapes that do not match<a class="anchor-link" href="#Bug-1-(crash):-shapes-that-do-not-match">¶</a></h2>
 </div>
 </div>
 </div>
@@ -7559,8 +7582,9 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">encoder</span> <span class="o">=</span> <span class="n">OneHotEncoder</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"city"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Haifa"</span><span class="p">,</span> <span class="s2">"Eilat"</span><span class="p">,</span> <span class="s2">"Haifa"</span><span class="p">]}))</span>
-<span class="n">encoder</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"city"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Eilat"</span><span class="p">,</span> <span class="s2">"Acre"</span><span class="p">]}))</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">hours</span><span class="p">,</span> <span class="n">hours</span> <span class="o">**</span> <span class="mi">2</span><span class="p">])</span>
+<span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">@</span> <span class="n">w</span>
 </pre></div>
 </div>
 </div>
@@ -7576,47 +7600,12 @@ a.anchor-link {
 <pre>
 <span class="ansi-red-fg">---------------------------------------------------------------------------</span>
 <span class="ansi-red-fg">ValueError</span>                                Traceback (most recent call last)
-Cell <span class="ansi-green-fg">In[2], line 2</span>
-<span class="ansi-green-intense-fg ansi-bold">      1</span> encoder <span style="color: rgb(98,98,98)">=</span> OneHotEncoder()<span style="color: rgb(98,98,98)">.</span>fit(pd<span style="color: rgb(98,98,98)">.</span>DataFrame({<span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">city</span><span style="color: rgb(175,0,0)">"</span>: [<span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Haifa</span><span style="color: rgb(175,0,0)">"</span>, <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Eilat</span><span style="color: rgb(175,0,0)">"</span>, <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Haifa</span><span style="color: rgb(175,0,0)">"</span>]}))
-<span class="ansi-green-fg">----&gt; 2</span> <span class="ansi-yellow-bg">encoder</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">transform</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">pd</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">DataFrame</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">{</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">city</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">:</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">Eilat</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">Acre</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">}</span><span class="ansi-yellow-bg">)</span><span class="ansi-yellow-bg">)</span>
+Cell <span class="ansi-green-fg">In[2], line 3</span>
+<span class="ansi-green-intense-fg ansi-bold">      1</span> X <span style="color: rgb(98,98,98)">=</span> np<span style="color: rgb(98,98,98)">.</span>column_stack([hours, hours <span style="color: rgb(98,98,98)">*</span><span style="color: rgb(98,98,98)">*</span> <span style="color: rgb(98,98,98)">2</span>])
+<span class="ansi-green-intense-fg ansi-bold">      2</span> w <span style="color: rgb(98,98,98)">=</span> np<span style="color: rgb(98,98,98)">.</span>zeros(<span style="color: rgb(98,98,98)">3</span>)
+<span class="ansi-green-fg">----&gt; 3</span> <span class="ansi-yellow-bg">X</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">@</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">w</span>
 
-File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/utils/_set_output.py:316</span>, in <span class="ansi-cyan-fg">_wrap_method_output.&lt;locals&gt;.wrapped</span><span class="ansi-blue-fg">(self, X, *args, **kwargs)</span>
-<span class="ansi-green-intense-fg ansi-bold">    314</span> <span style="color: rgb(175,0,255)">@wraps</span>(f)
-<span class="ansi-green-intense-fg ansi-bold">    315</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span><span style="color: rgb(188,188,188)"> </span><span style="color: rgb(0,0,255)">wrapped</span>(<span style="color: rgb(0,135,0)">self</span>, X, <span style="color: rgb(98,98,98)">*</span>args, <span style="color: rgb(98,98,98)">*</span><span style="color: rgb(98,98,98)">*</span>kwargs):
-<span class="ansi-green-fg">--&gt; 316</span>     data_to_wrap <span style="color: rgb(98,98,98)">=</span> <span class="ansi-yellow-bg">f</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg" style="color: rgb(0,135,0)">self</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">X</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">*</span><span class="ansi-yellow-bg">args</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">*</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">*</span><span class="ansi-yellow-bg">kwargs</span><span class="ansi-yellow-bg">)</span>
-<span class="ansi-green-intense-fg ansi-bold">    317</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">isinstance</span>(data_to_wrap, <span style="color: rgb(0,135,0)">tuple</span>):
-<span class="ansi-green-intense-fg ansi-bold">    318</span>         <span style="color: rgb(95,135,135)"># only wrap the first output for cross decomposition</span>
-<span class="ansi-green-intense-fg ansi-bold">    319</span>         return_tuple <span style="color: rgb(98,98,98)">=</span> (
-<span class="ansi-green-intense-fg ansi-bold">    320</span>             _wrap_data_with_container(method, data_to_wrap[<span style="color: rgb(98,98,98)">0</span>], X, <span style="color: rgb(0,135,0)">self</span>),
-<span class="ansi-green-intense-fg ansi-bold">    321</span>             <span style="color: rgb(98,98,98)">*</span>data_to_wrap[<span style="color: rgb(98,98,98)">1</span>:],
-<span class="ansi-green-intense-fg ansi-bold">    322</span>         )
-
-File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/preprocessing/_encoders.py:1024</span>, in <span class="ansi-cyan-fg">OneHotEncoder.transform</span><span class="ansi-blue-fg">(self, X)</span>
-<span class="ansi-green-intense-fg ansi-bold">   1019</span> <span style="color: rgb(95,135,135)"># validation of X happens in _check_X called by _transform</span>
-<span class="ansi-green-intense-fg ansi-bold">   1020</span> warn_on_unknown <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>drop <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> <span class="ansi-bold" style="color: rgb(0,135,0)">None</span> <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>handle_unknown <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> {
-<span class="ansi-green-intense-fg ansi-bold">   1021</span>     <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">ignore</span><span style="color: rgb(175,0,0)">"</span>,
-<span class="ansi-green-intense-fg ansi-bold">   1022</span>     <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">infrequent_if_exist</span><span style="color: rgb(175,0,0)">"</span>,
-<span class="ansi-green-intense-fg ansi-bold">   1023</span> }
-<span class="ansi-green-fg">-&gt; 1024</span> X_int, X_mask <span style="color: rgb(98,98,98)">=</span> <span class="ansi-yellow-bg" style="color: rgb(0,135,0)">self</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">_transform</span><span class="ansi-yellow-bg">(</span>
-<span class="ansi-green-intense-fg ansi-bold">   1025</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">X</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1026</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">handle_unknown</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg" style="color: rgb(0,135,0)">self</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">handle_unknown</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1027</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">force_all_finite</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">allow-nan</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1028</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">warn_on_unknown</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">warn_on_unknown</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1029</span> <span class="ansi-yellow-bg">)</span>
-<span class="ansi-green-intense-fg ansi-bold">   1031</span> n_samples, n_features <span style="color: rgb(98,98,98)">=</span> X_int<span style="color: rgb(98,98,98)">.</span>shape
-<span class="ansi-green-intense-fg ansi-bold">   1033</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>_drop_idx_after_grouping <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> <span class="ansi-bold" style="color: rgb(0,135,0)">None</span>:
-
-File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/preprocessing/_encoders.py:214</span>, in <span class="ansi-cyan-fg">_BaseEncoder._transform</span><span class="ansi-blue-fg">(self, X, handle_unknown, force_all_finite, warn_on_unknown, ignore_category_indices)</span>
-<span class="ansi-green-intense-fg ansi-bold">    209</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> handle_unknown <span style="color: rgb(98,98,98)">==</span> <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">error</span><span style="color: rgb(175,0,0)">"</span>:
-<span class="ansi-green-intense-fg ansi-bold">    210</span>     msg <span style="color: rgb(98,98,98)">=</span> (
-<span class="ansi-green-intense-fg ansi-bold">    211</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Found unknown categories </span><span class="ansi-bold" style="color: rgb(175,95,135)">{0}</span><span style="color: rgb(175,0,0)"> in column </span><span class="ansi-bold" style="color: rgb(175,95,135)">{1}</span><span style="color: rgb(175,0,0)">"</span>
-<span class="ansi-green-intense-fg ansi-bold">    212</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)"> during transform</span><span style="color: rgb(175,0,0)">"</span><span style="color: rgb(98,98,98)">.</span>format(diff, i)
-<span class="ansi-green-intense-fg ansi-bold">    213</span>     )
-<span class="ansi-green-fg">--&gt; 214</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(msg)
-<span class="ansi-green-intense-fg ansi-bold">    215</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
-<span class="ansi-green-intense-fg ansi-bold">    216</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> warn_on_unknown:
-
-<span class="ansi-red-fg">ValueError</span>: Found unknown categories ['Acre'] in column 0 during transform</pre>
+<span class="ansi-red-fg">ValueError</span>: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)-&gt;(n?,m?) (size 3 is different from 2)</pre>
 </div>
 </div>
 </div>
@@ -7628,7 +7617,8 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What went wrong:</strong> there is no column for "Acre". <strong>Fix:</strong> decide what an unknown word means. Here: all zeros.</p>
+<p><strong>What went wrong:</strong> <code>X</code> has 2 columns and <code>w</code> has 3 weights.</p>
+<p><strong>Fix:</strong> let the table decide: <code>np.zeros(X.shape[1])</code>.</p>
 </div>
 </div>
 </div>
@@ -7640,8 +7630,8 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 <div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">encoder</span> <span class="o">=</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"city"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Haifa"</span><span class="p">,</span> <span class="s2">"Eilat"</span><span class="p">,</span> <span class="s2">"Haifa"</span><span class="p">]}))</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"city"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Eilat"</span><span class="p">,</span> <span class="s2">"Acre"</span><span class="p">]}))</span><span class="o">.</span><span class="n">toarray</span><span class="p">())</span>      <span class="c1"># toarray: show it as a normal table</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">X</span> <span class="o">@</span> <span class="n">w</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7654,8 +7644,7 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[[1. 0.]
- [0. 0.]]
+<pre>(7,)
 </pre>
 </div>
 </div>
@@ -7668,7 +7657,7 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Bug-2-(silent):-the-unit-changed">Bug 2 (silent): the unit changed<a class="anchor-link" href="#Bug-2-(silent):-the-unit-changed">¶</a></h2>
+<h2 id="Bug-2-(silent):-walking-uphill">Bug 2 (silent): walking uphill<a class="anchor-link" href="#Bug-2-(silent):-walking-uphill">¶</a></h2>
 </div>
 </div>
 </div>
@@ -7680,10 +7669,7 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 <div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">height_cm</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">150</span><span class="p">,</span> <span class="mi">190</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-<span class="n">weight</span> <span class="o">=</span> <span class="mf">0.9</span> <span class="o">*</span> <span class="n">height_cm</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">85</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>       <span class="c1"># synthetic</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">height_cm</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"170 cm:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">170</span><span class="p">]])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"  1.70 m:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mf">1.70</span><span class="p">]])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<div class="highlight hl-python"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"wrong sign:"</span><span class="p">,</span> <span class="n">train</span><span class="p">(</span><span class="n">sign</span><span class="o">=+</span><span class="mi">1</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -7696,7 +7682,7 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>170 cm: [67.8]   1.70 m: [-82.]
+<pre>wrong sign: [4757.7, 24828.3, 138037.3, 776842.4, 4381682.9]
 </pre>
 </div>
 </div>
@@ -7709,9 +7695,9 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What went wrong:</strong> the new office writes meters. No error, and a negative weight. <strong>Fix:</strong> check the range before <code>predict</code> (Lecture 1),
-and write the unit in the column name.</p>
-<h2 id="Bug-3-(silent):-scaling-the-new-data-by-itself">Bug 3 (silent): scaling the new data by itself<a class="anchor-link" href="#Bug-3-(silent):-scaling-the-new-data-by-itself">¶</a></h2><p>🔮 <strong>Predict first:</strong> the new people are all tall. What does a fresh scaler do to them?</p>
+<p><strong>What went wrong:</strong> we added the gradient. It points uphill, so the loss grows from the first step.</p>
+<p><strong>Fix:</strong> <code>w = w - rate * dw</code>.</p>
+<h2 id="Bug-3-(silent):-a-rate-that-is-too-large">Bug 3 (silent): a rate that is too large<a class="anchor-link" href="#Bug-3-(silent):-a-rate-that-is-too-large">¶</a></h2>
 </div>
 </div>
 </div>
@@ -7723,10 +7709,7 @@ and write the unit in the column name.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">scaler</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">height_cm</span><span class="p">)</span>
-<span class="n">tall</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">195.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">198.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">201.0</span><span class="p">]])</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"training scaler:"</span><span class="p">,</span> <span class="n">scaler</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">tall</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"fresh scaler:   "</span><span class="p">,</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">tall</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<div class="highlight hl-python"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"rate 0.06:"</span><span class="p">,</span> <span class="n">train</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.06</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -7739,8 +7722,7 @@ and write the unit in the column name.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>training scaler: [1.9  2.15 2.4 ]
-fresh scaler:    [-1.22  0.    1.22]
+<pre>rate 0.06: [4757.7, 13661.8, 41011.7, 124919.3, 382245.6]
 </pre>
 </div>
 </div>
@@ -7753,9 +7735,8 @@ fresh scaler:    [-1.22  0.    1.22]
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What went wrong:</strong> the fresh scaler made the tall people average. It also hid the shift from us.
-<strong>Fix:</strong> <code>fit</code> once, on the training set. Only <code>transform</code> after that. A pipeline does it for you.</p>
-<h2 id="Bug-4-(silent):-a-random-split-of-a-time-series">Bug 4 (silent): a random split of a time series<a class="anchor-link" href="#Bug-4-(silent):-a-random-split-of-a-time-series">¶</a></h2>
+<p>It looks like bug 2, but the sign is right. <strong>How to tell them apart:</strong> make the rate 100 times smaller.
+With the right sign the loss now falls. With the wrong sign it still grows.</p>
 </div>
 </div>
 </div>
@@ -7767,15 +7748,8 @@ fresh scaler:    [-1.22  0.    1.22]
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">day</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
-<span class="n">sales</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">200</span><span class="p">))</span>             <span class="c1"># cumsum: each day continues from the day before (synthetic)</span>
-<span class="n">order</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">nearest_day_error</span><span class="p">(</span><span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="nb">abs</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">-</span> <span class="n">sales</span><span class="p">[</span><span class="n">train</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">train</span> <span class="o">-</span> <span class="n">t</span><span class="p">))]])</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">test</span><span class="p">])</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s2">"random split:       "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">nearest_day_error</span><span class="p">(</span><span class="n">order</span><span class="p">[:</span><span class="mi">160</span><span class="p">],</span> <span class="n">order</span><span class="p">[</span><span class="mi">160</span><span class="p">:]),</span> <span class="mi">2</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"train past, test future:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">nearest_day_error</span><span class="p">(</span><span class="n">day</span><span class="p">[:</span><span class="mi">160</span><span class="p">],</span> <span class="n">day</span><span class="p">[</span><span class="mi">160</span><span class="p">:]),</span> <span class="mi">2</span><span class="p">))</span>
+<div class="highlight hl-python"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"right sign, small rate:"</span><span class="p">,</span> <span class="n">train</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.0006</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"wrong sign, small rate:"</span><span class="p">,</span> <span class="n">train</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.0006</span><span class="p">,</span> <span class="n">sign</span><span class="o">=+</span><span class="mi">1</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -7788,8 +7762,8 @@ fresh scaler:    [-1.22  0.    1.22]
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>random split:        0.71
-train past, test future: 1.83
+<pre>right sign, small rate: [4757.7, 4523.1, 4301.1, 4091.2, 3892.7]
+wrong sign, small rate: [4757.7, 4998.9, 5253.5, 5522.4, 5806.2]
 </pre>
 </div>
 </div>
@@ -7802,9 +7776,88 @@ train past, test future: 1.83
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What went wrong:</strong> in a random split, yesterday and tomorrow are in the training set. In real use tomorrow is not known.
-<strong>Fix:</strong> cut by time.</p>
-<p>🐍 <strong>Summary:</strong> unknown words, units, one scaler, and a test that looks like the real use.</p>
+<h2 id="Bug-4-(silent):-a-column-against-a-row">Bug 4 (silent): a column against a row<a class="anchor-link" href="#Bug-4-(silent):-a-column-against-a-row">¶</a></h2><p>🔮 <strong>Predict first:</strong> 7 grades minus 7 predictions. How many misses?</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c013">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-python"><pre><span></span><span class="n">column</span> <span class="o">=</span> <span class="n">grades</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>          <span class="c1"># shape (7, 1), as when it comes from a table</span>
+<span class="n">predictions</span> <span class="o">=</span> <span class="mf">5.16</span> <span class="o">*</span> <span class="n">hours</span> <span class="o">+</span> <span class="mf">46.6</span>       <span class="c1"># shape (7,)</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">column</span> <span class="o">-</span> <span class="n">predictions</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"loss:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">column</span> <span class="o">-</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(7, 7)
+loss: 266.3
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c014">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>What went wrong:</strong> NumPy subtracted <strong>every</strong> prediction from <strong>every</strong> grade: 49 misses. No error, and a wrong loss.</p>
+<p><strong>Fix:</strong> the same shape on both sides. <code>ravel()</code> flattens to one row of numbers.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-python"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"loss:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">column</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">-</span> <span class="n">predictions</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>loss: 0.9
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>🐍 <strong>Summary:</strong> print the loss from the first steps, print the shapes, and when in doubt make the rate smaller.</p>
 </div>
 </div>
 </div>

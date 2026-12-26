@@ -7517,7 +7517,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="L05-04:-Bug-Zoo-%F0%9F%90%9B:-holes-and-samples">L05-04: Bug Zoo 🐛: holes and samples<a class="anchor-link" href="#L05-04:-Bug-Zoo-%F0%9F%90%9B:-holes-and-samples">¶</a></h1><p><strong>ML with Python</strong>, Lecture 5. 💻 CPU is enough.</p>
+<h1 id="L05-04:-Bug-Zoo-%F0%9F%90%9B:-tables,-splits-and-silent-mistakes">L05-04: Bug Zoo 🐛: tables, splits and silent mistakes<a class="anchor-link" href="#L05-04:-Bug-Zoo-%F0%9F%90%9B:-tables,-splits-and-silent-mistakes">¶</a></h1><p><strong>Statistics and Machine Learning</strong>, Lecture 5. 💻 CPU is enough.</p>
+<p>The first two bugs <strong>crash on purpose</strong>: read the last line of the red error first.
+The last two are worse. They run, and give a wrong answer without a word.</p>
 </div>
 </div>
 </div>
@@ -7529,12 +7531,14 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<div class="highlight hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
 
-<span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"size"</span><span class="p">:</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">95</span><span class="p">],</span> <span class="s2">"rooms"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span>
-                      <span class="s2">"price"</span><span class="p">:</span> <span class="p">[</span><span class="mi">300</span><span class="p">,</span> <span class="mi">420</span><span class="p">,</span> <span class="mi">450</span><span class="p">,</span> <span class="mi">560</span><span class="p">,</span> <span class="mi">790</span><span class="p">,</span> <span class="mi">910</span><span class="p">]})</span>      <span class="c1"># made-up data</span>
+<span class="n">students</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"hours"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span>
+                         <span class="s2">"sleep"</span><span class="p">:</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span>
+                         <span class="s2">"grade"</span><span class="p">:</span> <span class="p">[</span><span class="mi">52</span><span class="p">,</span> <span class="mi">58</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">68</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">88</span><span class="p">]})</span>
 </pre></div>
 </div>
 </div>
@@ -7547,7 +7551,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Bug-1-(crash):-holes-in-the-table">Bug 1 (crash): holes in the table<a class="anchor-link" href="#Bug-1-(crash):-holes-in-the-table">¶</a></h2>
+<h2 id="Bug-1:-a-column-instead-of-a-table">Bug 1: a column instead of a table<a class="anchor-link" href="#Bug-1:-a-column-instead-of-a-table">¶</a></h2>
 </div>
 </div>
 </div>
@@ -7559,7 +7563,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">table</span><span class="p">[[</span><span class="s2">"size"</span><span class="p">,</span> <span class="s2">"rooms"</span><span class="p">]],</span> <span class="n">table</span><span class="p">[</span><span class="s2">"price"</span><span class="p">])</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">students</span><span class="p">[</span><span class="s2">"hours"</span><span class="p">],</span> <span class="n">students</span><span class="p">[</span><span class="s2">"grade"</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
@@ -7576,7 +7580,7 @@ a.anchor-link {
 <span class="ansi-red-fg">---------------------------------------------------------------------------</span>
 <span class="ansi-red-fg">ValueError</span>                                Traceback (most recent call last)
 Cell <span class="ansi-green-fg">In[2], line 1</span>
-<span class="ansi-green-fg">----&gt; 1</span> <span class="ansi-yellow-bg">LinearRegression</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">)</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">fit</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">table</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">size</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">rooms</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">table</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">price</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">)</span>
+<span class="ansi-green-fg">----&gt; 1</span> <span class="ansi-yellow-bg">LinearRegression</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">)</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">fit</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">students</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">hours</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">students</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">grade</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">)</span>
 
 File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/base.py:1473</span>, in <span class="ansi-cyan-fg">_fit_context.&lt;locals&gt;.decorator.&lt;locals&gt;.wrapper</span><span class="ansi-blue-fg">(estimator, *args, **kwargs)</span>
 <span class="ansi-green-intense-fg ansi-bold">   1466</span>     estimator<span style="color: rgb(98,98,98)">.</span>_validate_params()
@@ -7632,48 +7636,22 @@ File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3
 <span class="ansi-green-intense-fg ansi-bold">   1318</span> y <span style="color: rgb(98,98,98)">=</span> _check_y(y, multi_output<span style="color: rgb(98,98,98)">=</span>multi_output, y_numeric<span style="color: rgb(98,98,98)">=</span>y_numeric, estimator<span style="color: rgb(98,98,98)">=</span>estimator)
 <span class="ansi-green-intense-fg ansi-bold">   1320</span> check_consistent_length(X, y)
 
-File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/utils/validation.py:1064</span>, in <span class="ansi-cyan-fg">check_array</span><span class="ansi-blue-fg">(array, accept_sparse, accept_large_sparse, dtype, order, copy, force_writeable, force_all_finite, ensure_2d, allow_nd, ensure_min_samples, ensure_min_features, estimator, input_name)</span>
-<span class="ansi-green-intense-fg ansi-bold">   1058</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(
-<span class="ansi-green-intense-fg ansi-bold">   1059</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Found array with dim </span><span class="ansi-bold" style="color: rgb(175,95,135)">%d</span><span style="color: rgb(175,0,0)">. </span><span class="ansi-bold" style="color: rgb(175,95,135)">%s</span><span style="color: rgb(175,0,0)"> expected &lt;= 2.</span><span style="color: rgb(175,0,0)">"</span>
-<span class="ansi-green-intense-fg ansi-bold">   1060</span>         <span style="color: rgb(98,98,98)">%</span> (array<span style="color: rgb(98,98,98)">.</span>ndim, estimator_name)
-<span class="ansi-green-intense-fg ansi-bold">   1061</span>     )
-<span class="ansi-green-intense-fg ansi-bold">   1063</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> force_all_finite:
-<span class="ansi-green-fg">-&gt; 1064</span>     <span class="ansi-yellow-bg">_assert_all_finite</span><span class="ansi-yellow-bg">(</span>
-<span class="ansi-green-intense-fg ansi-bold">   1065</span> <span class="ansi-yellow-bg">        </span><span class="ansi-yellow-bg">array</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1066</span> <span class="ansi-yellow-bg">        </span><span class="ansi-yellow-bg">input_name</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">input_name</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1067</span> <span class="ansi-yellow-bg">        </span><span class="ansi-yellow-bg">estimator_name</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">estimator_name</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1068</span> <span class="ansi-yellow-bg">        </span><span class="ansi-yellow-bg">allow_nan</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">force_all_finite</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">==</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">allow-nan</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">   1069</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">)</span>
-<span class="ansi-green-intense-fg ansi-bold">   1071</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> copy:
-<span class="ansi-green-intense-fg ansi-bold">   1072</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> _is_numpy_namespace(xp):
-<span class="ansi-green-intense-fg ansi-bold">   1073</span>         <span style="color: rgb(95,135,135)"># only make a copy if `array` and `array_orig` may share memory`</span>
+File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/utils/validation.py:1050</span>, in <span class="ansi-cyan-fg">check_array</span><span class="ansi-blue-fg">(array, accept_sparse, accept_large_sparse, dtype, order, copy, force_writeable, force_all_finite, ensure_2d, allow_nd, ensure_min_samples, ensure_min_features, estimator, input_name)</span>
+<span class="ansi-green-intense-fg ansi-bold">   1043</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
+<span class="ansi-green-intense-fg ansi-bold">   1044</span>             msg <span style="color: rgb(98,98,98)">=</span> (
+<span class="ansi-green-intense-fg ansi-bold">   1045</span>                 <span style="color: rgb(175,0,0)">f</span><span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Expected 2D array, got 1D array instead:</span><span class="ansi-bold" style="color: rgb(175,95,0)">\n</span><span style="color: rgb(175,0,0)">array=</span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>array<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span style="color: rgb(175,0,0)">.</span><span class="ansi-bold" style="color: rgb(175,95,0)">\n</span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">   1046</span>                 <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Reshape your data either using array.reshape(-1, 1) if </span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">   1047</span>                 <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">your data has a single feature or array.reshape(1, -1) </span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">   1048</span>                 <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">if it contains a single sample.</span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">   1049</span>             )
+<span class="ansi-green-fg">-&gt; 1050</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(msg)
+<span class="ansi-green-intense-fg ansi-bold">   1052</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> dtype_numeric <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> <span style="color: rgb(0,135,0)">hasattr</span>(array<span style="color: rgb(98,98,98)">.</span>dtype, <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">kind</span><span style="color: rgb(175,0,0)">"</span>) <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> array<span style="color: rgb(98,98,98)">.</span>dtype<span style="color: rgb(98,98,98)">.</span>kind <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">USV</span><span style="color: rgb(175,0,0)">"</span>:
+<span class="ansi-green-intense-fg ansi-bold">   1053</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(
+<span class="ansi-green-intense-fg ansi-bold">   1054</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">dtype=</span><span style="color: rgb(175,0,0)">'</span><span style="color: rgb(175,0,0)">numeric</span><span style="color: rgb(175,0,0)">'</span><span style="color: rgb(175,0,0)"> is not compatible with arrays of bytes/strings.</span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">   1055</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Convert your data to numeric values explicitly instead.</span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">   1056</span>     )
 
-File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/utils/validation.py:123</span>, in <span class="ansi-cyan-fg">_assert_all_finite</span><span class="ansi-blue-fg">(X, allow_nan, msg_dtype, estimator_name, input_name)</span>
-<span class="ansi-green-intense-fg ansi-bold">    120</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> first_pass_isfinite:
-<span class="ansi-green-intense-fg ansi-bold">    121</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span>
-<span class="ansi-green-fg">--&gt; 123</span> <span class="ansi-yellow-bg">_assert_all_finite_element_wise</span><span class="ansi-yellow-bg">(</span>
-<span class="ansi-green-intense-fg ansi-bold">    124</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">X</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">    125</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">xp</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">xp</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">    126</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">allow_nan</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">allow_nan</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">    127</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">msg_dtype</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">msg_dtype</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">    128</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">estimator_name</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">estimator_name</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">    129</span> <span class="ansi-yellow-bg">    </span><span class="ansi-yellow-bg">input_name</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">input_name</span><span class="ansi-yellow-bg">,</span>
-<span class="ansi-green-intense-fg ansi-bold">    130</span> <span class="ansi-yellow-bg">)</span>
-
-File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/utils/validation.py:172</span>, in <span class="ansi-cyan-fg">_assert_all_finite_element_wise</span><span class="ansi-blue-fg">(X, xp, allow_nan, msg_dtype, estimator_name, input_name)</span>
-<span class="ansi-green-intense-fg ansi-bold">    155</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> estimator_name <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> input_name <span style="color: rgb(98,98,98)">==</span> <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">X</span><span style="color: rgb(175,0,0)">"</span> <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> has_nan_error:
-<span class="ansi-green-intense-fg ansi-bold">    156</span>     <span style="color: rgb(95,135,135)"># Improve the error message on how to handle missing values in</span>
-<span class="ansi-green-intense-fg ansi-bold">    157</span>     <span style="color: rgb(95,135,135)"># scikit-learn.</span>
-<span class="ansi-green-intense-fg ansi-bold">    158</span>     msg_err <span style="color: rgb(98,98,98)">+</span><span style="color: rgb(98,98,98)">=</span> (
-<span class="ansi-green-intense-fg ansi-bold">    159</span>         <span style="color: rgb(175,0,0)">f</span><span style="color: rgb(175,0,0)">"</span><span class="ansi-bold" style="color: rgb(175,95,0)">\n</span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>estimator_name<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span style="color: rgb(175,0,0)"> does not accept missing values</span><span style="color: rgb(175,0,0)">"</span>
-<span class="ansi-green-intense-fg ansi-bold">    160</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)"> encoded as NaN natively. For supervised learning, you might want</span><span style="color: rgb(175,0,0)">"</span>
-<span class="ansi-green-fg">   (...)</span>
-<span class="ansi-green-intense-fg ansi-bold">    170</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">#estimators-that-handle-nan-values</span><span style="color: rgb(175,0,0)">"</span>
-<span class="ansi-green-intense-fg ansi-bold">    171</span>     )
-<span class="ansi-green-fg">--&gt; 172</span> <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(msg_err)
-
-<span class="ansi-red-fg">ValueError</span>: Input X contains NaN.
-LinearRegression does not accept missing values encoded as NaN natively. For supervised learning, you might want to consider sklearn.ensemble.HistGradientBoostingClassifier and Regressor which accept missing values encoded as NaNs natively. Alternatively, it is possible to preprocess the data, for instance by using an imputer transformer in a pipeline or drop samples with missing values. See https://scikit-learn.org/stable/modules/impute.html You can find a list of all estimators that handle NaN values at the following page: https://scikit-learn.org/stable/modules/impute.html#estimators-that-handle-nan-values</pre>
+<span class="ansi-red-fg">ValueError</span>: Expected a 2-dimensional container but got &lt;class 'pandas.Series'&gt; instead. Pass a DataFrame containing a single row (i.e. single sample) or a single column (i.e. single feature) instead.</pre>
 </div>
 </div>
 </div>
@@ -7685,8 +7663,8 @@ LinearRegression does not accept missing values encoded as NaN natively. For sup
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What went wrong:</strong> a line cannot multiply an empty value. <strong>Fix:</strong> decide what to do with the holes, for example fill them
-inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
+<p><strong>What went wrong:</strong> <code>students["hours"]</code> is one column (1D). scikit-learn wants a table (2D).</p>
+<p><strong>Fix:</strong> double brackets.</p>
 </div>
 </div>
 </div>
@@ -7698,11 +7676,7 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span> <span class="n">LinearRegression</span><span class="p">())</span>
-<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">table</span><span class="p">[[</span><span class="s2">"size"</span><span class="p">,</span> <span class="s2">"rooms"</span><span class="p">]],</span> <span class="n">table</span><span class="p">[</span><span class="s2">"price"</span><span class="p">])</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">students</span><span class="p">[[</span><span class="s2">"hours"</span><span class="p">]],</span> <span class="n">students</span><span class="p">[</span><span class="s2">"grade"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"fixed"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -7729,11 +7703,11 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Bug-2-(silent):-dropna()-ate-the-table">Bug 2 (silent): <code>dropna()</code> ate the table<a class="anchor-link" href="#Bug-2-(silent):-dropna()-ate-the-table">¶</a></h2><p>🔮 <strong>Predict first:</strong> 1000 rows, 10 columns, and only 10% holes in each column. How many full rows?</p>
+<h2 id="Bug-2:-other-features-at-prediction-time">Bug 2: other features at prediction time<a class="anchor-link" href="#Bug-2:-other-features-at-prediction-time">¶</a></h2>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c007">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_raises-exception" id="cell-id=c007">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7741,10 +7715,7 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">wide</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">10</span><span class="p">)))</span>
-<span class="n">wide</span> <span class="o">=</span> <span class="n">wide</span><span class="o">.</span><span class="n">mask</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">0.1</span><span class="p">)</span>       <span class="c1"># mask: make a hole where the condition is True</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"full rows:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">wide</span><span class="o">.</span><span class="n">dropna</span><span class="p">()))</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">students</span><span class="p">[[</span><span class="s2">"hours"</span><span class="p">,</span> <span class="s2">"sleep"</span><span class="p">]])</span>
 </pre></div>
 </div>
 </div>
@@ -7756,8 +7727,60 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>full rows: 358
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">ValueError</span>                                Traceback (most recent call last)
+Cell <span class="ansi-green-fg">In[4], line 1</span>
+<span class="ansi-green-fg">----&gt; 1</span> <span class="ansi-yellow-bg">model</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">predict</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">students</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">hours</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">sleep</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">)</span>
+
+File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/linear_model/_base.py:306</span>, in <span class="ansi-cyan-fg">LinearModel.predict</span><span class="ansi-blue-fg">(self, X)</span>
+<span class="ansi-green-intense-fg ansi-bold">    292</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span><span style="color: rgb(188,188,188)"> </span><span style="color: rgb(0,0,255)">predict</span>(<span style="color: rgb(0,135,0)">self</span>, X):
+<span class="ansi-green-intense-fg ansi-bold">    293</span> <span style="color: rgb(188,188,188)">    </span><span style="color: rgb(175,0,0)">"""</span>
+<span class="ansi-green-intense-fg ansi-bold">    294</span> <span style="color: rgb(175,0,0)">    Predict using the linear model.</span>
+<span class="ansi-green-intense-fg ansi-bold">    295</span> 
+<span class="ansi-green-fg">   (...)</span>
+<span class="ansi-green-intense-fg ansi-bold">    304</span> <span style="color: rgb(175,0,0)">        Returns predicted values.</span>
+<span class="ansi-green-intense-fg ansi-bold">    305</span> <span style="color: rgb(175,0,0)">    """</span>
+<span class="ansi-green-fg">--&gt; 306</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> <span class="ansi-yellow-bg" style="color: rgb(0,135,0)">self</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">_decision_function</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">X</span><span class="ansi-yellow-bg">)</span>
+
+File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/linear_model/_base.py:285</span>, in <span class="ansi-cyan-fg">LinearModel._decision_function</span><span class="ansi-blue-fg">(self, X)</span>
+<span class="ansi-green-intense-fg ansi-bold">    282</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span><span style="color: rgb(188,188,188)"> </span><span style="color: rgb(0,0,255)">_decision_function</span>(<span style="color: rgb(0,135,0)">self</span>, X):
+<span class="ansi-green-intense-fg ansi-bold">    283</span>     check_is_fitted(<span style="color: rgb(0,135,0)">self</span>)
+<span class="ansi-green-fg">--&gt; 285</span>     X <span style="color: rgb(98,98,98)">=</span> <span class="ansi-yellow-bg" style="color: rgb(0,135,0)">self</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">_validate_data</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">X</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">accept_sparse</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">[</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">csr</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">csc</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">coo</span><span class="ansi-yellow-bg" style="color: rgb(175,0,0)">"</span><span class="ansi-yellow-bg">]</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">reset</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg ansi-bold" style="color: rgb(0,135,0)">False</span><span class="ansi-yellow-bg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">    286</span>     coef_ <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>coef_
+<span class="ansi-green-intense-fg ansi-bold">    287</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> coef_<span style="color: rgb(98,98,98)">.</span>ndim <span style="color: rgb(98,98,98)">==</span> <span style="color: rgb(98,98,98)">1</span>:
+
+File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/base.py:608</span>, in <span class="ansi-cyan-fg">BaseEstimator._validate_data</span><span class="ansi-blue-fg">(self, X, y, reset, validate_separately, cast_to_ndarray, **check_params)</span>
+<span class="ansi-green-intense-fg ansi-bold">    537</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span><span style="color: rgb(188,188,188)"> </span><span style="color: rgb(0,0,255)">_validate_data</span>(
+<span class="ansi-green-intense-fg ansi-bold">    538</span>     <span style="color: rgb(0,135,0)">self</span>,
+<span class="ansi-green-intense-fg ansi-bold">    539</span>     X<span style="color: rgb(98,98,98)">=</span><span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">no_validation</span><span style="color: rgb(175,0,0)">"</span>,
+<span class="ansi-green-fg">   (...)</span>
+<span class="ansi-green-intense-fg ansi-bold">    544</span>     <span style="color: rgb(98,98,98)">*</span><span style="color: rgb(98,98,98)">*</span>check_params,
+<span class="ansi-green-intense-fg ansi-bold">    545</span> ):
+<span class="ansi-green-intense-fg ansi-bold">    546</span> <span style="color: rgb(188,188,188)">    </span><span style="color: rgb(175,0,0)">"""Validate input data and set or check the `n_features_in_` attribute.</span>
+<span class="ansi-green-intense-fg ansi-bold">    547</span> 
+<span class="ansi-green-intense-fg ansi-bold">    548</span> <span style="color: rgb(175,0,0)">    Parameters</span>
+<span class="ansi-green-fg">   (...)</span>
+<span class="ansi-green-intense-fg ansi-bold">    606</span> <span style="color: rgb(175,0,0)">        validated.</span>
+<span class="ansi-green-intense-fg ansi-bold">    607</span> <span style="color: rgb(175,0,0)">    """</span>
+<span class="ansi-green-fg">--&gt; 608</span>     <span class="ansi-yellow-bg" style="color: rgb(0,135,0)">self</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">_check_feature_names</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">X</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg"> </span><span class="ansi-yellow-bg">reset</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">=</span><span class="ansi-yellow-bg">reset</span><span class="ansi-yellow-bg">)</span>
+<span class="ansi-green-intense-fg ansi-bold">    610</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> y <span class="ansi-bold" style="color: rgb(175,0,255)">is</span> <span class="ansi-bold" style="color: rgb(0,135,0)">None</span> <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>_get_tags()[<span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">requires_y</span><span style="color: rgb(175,0,0)">"</span>]:
+<span class="ansi-green-intense-fg ansi-bold">    611</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(
+<span class="ansi-green-intense-fg ansi-bold">    612</span>             <span style="color: rgb(175,0,0)">f</span><span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">This </span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span><span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span><span style="color: rgb(0,0,135)">__class__</span><span style="color: rgb(98,98,98)">.</span><span style="color: rgb(0,0,135)">__name__</span><span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span style="color: rgb(175,0,0)"> estimator </span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">    613</span>             <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">requires y to be passed, but the target y is None.</span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">    614</span>         )
+
+File <span class="ansi-green-fg">/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/sklearn/base.py:535</span>, in <span class="ansi-cyan-fg">BaseEstimator._check_feature_names</span><span class="ansi-blue-fg">(self, X, reset)</span>
+<span class="ansi-green-intense-fg ansi-bold">    530</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> missing_names <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> <span class="ansi-bold" style="color: rgb(175,0,255)">not</span> unexpected_names:
+<span class="ansi-green-intense-fg ansi-bold">    531</span>     message <span style="color: rgb(98,98,98)">+</span><span style="color: rgb(98,98,98)">=</span> (
+<span class="ansi-green-intense-fg ansi-bold">    532</span>         <span style="color: rgb(175,0,0)">"</span><span style="color: rgb(175,0,0)">Feature names must be in the same order as they were in fit.</span><span class="ansi-bold" style="color: rgb(175,95,0)">\n</span><span style="color: rgb(175,0,0)">"</span>
+<span class="ansi-green-intense-fg ansi-bold">    533</span>     )
+<span class="ansi-green-fg">--&gt; 535</span> <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(message)
+
+<span class="ansi-red-fg">ValueError</span>: The feature names should match those that were passed during fit.
+Feature names unseen at fit time:
+- sleep
 </pre>
 </div>
 </div>
@@ -7770,7 +7793,8 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What went wrong:</strong> a row survives only if all 10 columns are full. <strong>Fix:</strong> print <code>len</code> before and after, and drop only by the columns you use:</p>
+<p><strong>What went wrong:</strong> the model studied one feature and got two.</p>
+<p><strong>Fix:</strong> the same columns, in the same order, in <code>fit</code> and in <code>predict</code>. Keep them in one list.</p>
 </div>
 </div>
 </div>
@@ -7782,7 +7806,9 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"full in columns 0 and 1:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">wide</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])))</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">features</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"hours"</span><span class="p">,</span> <span class="s2">"sleep"</span><span class="p">]</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">students</span><span class="p">[</span><span class="n">features</span><span class="p">],</span> <span class="n">students</span><span class="p">[</span><span class="s2">"grade"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">students</span><span class="p">[</span><span class="n">features</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -7795,7 +7821,7 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>full in columns 0 and 1: 822
+<pre>[51.5 57.2 62.1 67.8 71.8 77.5 88.1]
 </pre>
 </div>
 </div>
@@ -7808,7 +7834,7 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Bug-3-(silent):-a-hole-written-as-a-number">Bug 3 (silent): a hole written as a number<a class="anchor-link" href="#Bug-3-(silent):-a-hole-written-as-a-number">¶</a></h2>
+<h2 id="Bug-3-(silent):-the-names-in-the-wrong-order">Bug 3 (silent): the names in the wrong order<a class="anchor-link" href="#Bug-3-(silent):-the-names-in-the-wrong-order">¶</a></h2><p>🔮 <strong>Predict first:</strong> <code>train_test_split</code> returns 4 things. What is wrong here?</p>
 </div>
 </div>
 </div>
@@ -7820,9 +7846,10 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">age</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">25</span><span class="p">,</span> <span class="mi">31</span><span class="p">,</span> <span class="mi">999</span><span class="p">,</span> <span class="mi">44</span><span class="p">,</span> <span class="mi">999</span><span class="p">,</span> <span class="mi">38</span><span class="p">])</span>          <span class="c1"># 999 means "unknown" in this file</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"average age:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">1</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"fixed:      "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">age</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="mi">999</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">1</span><span class="p">))</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">students</span><span class="p">[[</span><span class="s2">"hours"</span><span class="p">]],</span> <span class="n">students</span><span class="p">[</span><span class="s2">"grade"</span><span class="p">]</span>
+<span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"shape of 'y_train':"</span><span class="p">,</span> <span class="n">y_train</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"shape of 'X_test': "</span><span class="p">,</span> <span class="n">X_test</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7835,8 +7862,8 @@ inside a pipeline. <code>SimpleImputer</code> puts the median of the column.</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>average age: 356.0
-fixed:       34.5
+<pre>shape of 'y_train': (2, 1)
+shape of 'X_test':  (5,)
 </pre>
 </div>
 </div>
@@ -7849,8 +7876,8 @@ fixed:       34.5
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>Fix:</strong> look at <code>min</code> and <code>max</code> of every column before anything else.</p>
-<h2 id="Bug-4-(silent):-a-bootstrap-without-replacement">Bug 4 (silent): a bootstrap without replacement<a class="anchor-link" href="#Bug-4-(silent):-a-bootstrap-without-replacement">¶</a></h2>
+<p><strong>What went wrong:</strong> the order is <code>X_train, X_test, y_train, y_test</code>. Python does not check names.</p>
+<p><strong>Fix:</strong> use the right order, and print the shapes.</p>
 </div>
 </div>
 </div>
@@ -7862,10 +7889,8 @@ fixed:       34.5
 <div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">values</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
-<span class="n">wrong</span> <span class="o">=</span> <span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)]</span>
-<span class="n">right</span> <span class="o">=</span> <span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">)]</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"spread without replacement: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">wrong</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">   with: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">right</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight hl-python"><pre><span></span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">X_train</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">X_test</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">y_train</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">y_test</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -7878,7 +7903,7 @@ fixed:       34.5
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>spread without replacement: 0.0000   with: 0.2996
+<pre>(5, 1) (2, 1) (5,) (2,)
 </pre>
 </div>
 </div>
@@ -7891,8 +7916,88 @@ fixed:       34.5
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What went wrong:</strong> drawing 50 of 50 without replacement gives the same 50 values in another order.</p>
-<p>🐍 <strong>Summary:</strong> count rows before and after, look for 999, fill inside the pipeline, and draw with replacement.</p>
+<h2 id="Bug-4-(silent):-the-target-is-one-of-the-features">Bug 4 (silent): the target is one of the features<a class="anchor-link" href="#Bug-4-(silent):-the-target-is-one-of-the-features">¶</a></h2>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c015">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-python"><pre><span></span><span class="n">X</span> <span class="o">=</span> <span class="n">students</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"sleep"</span><span class="p">])</span>        <span class="c1"># "everything except sleep"</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"score:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">students</span><span class="p">[</span><span class="s2">"grade"</span><span class="p">])</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">students</span><span class="p">[</span><span class="s2">"grade"</span><span class="p">]),</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"features:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>score: 1.0
+features: ['hours', 'grade']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c016">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>What went wrong:</strong> the score is perfect because <code>grade</code> is in <code>X</code>. The model copies the answer.</p>
+<p><strong>Fix:</strong> write the list of features you want. Do not write the list of columns you remember to remove.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c017">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-python"><pre><span></span><span class="n">X</span> <span class="o">=</span> <span class="n">students</span><span class="p">[[</span><span class="s2">"hours"</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"features:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>features: ['hours']
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c018">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>🐍 <strong>Summary:</strong> a table for <code>X</code>, the same features every time, print the shapes, and distrust a perfect score.</p>
 </div>
 </div>
 </div>
